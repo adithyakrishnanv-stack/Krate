@@ -393,18 +393,18 @@
         const GENRES = ['All', 'Thriller', 'Sci-Fi', 'Crime', 'Comedy', 'Drama'];
         const SHOWCASE_CAP = 20;
 
-        // ============================================================
-        // 2. APP STATE & HELPERS
-        // ============================================================
-        const state = {
-            activeTab: 'feed',
-            vaultSubTab: 'showcase',
-            selectedLang: 'All',
-            selectedGenre: 'All',
-            showcaseLang: 'All',
-            showcaseGenre: 'All',
-            libLang: 'All',
-            libGenre: 'All',
+        const TMDB_IMG_BASE = 'https://image.tmdb.org/t/p/w500';
+        const TMDB_LANG_CODES = { English: 'en', Tamil: 'ta', Malayalam: 'ml', Hindi: 'hi', Korean: 'ko', Spanish: 'es' };
+        const TMDB_CODE_TO_LANG = Object.fromEntries(Object.entries(TMDB_LANG_CODES).map(([k, v]) => [v, k]));
+        const TMDB_GENRE_IDS = { Thriller: 53, 'Sci-Fi': 878, Crime: 80, Comedy: 35, Drama: 18 };
+        const TMDB_ID_TO_GENRE = Object.fromEntries(Object.entries(TMDB_GENRE_IDS).map(([k, v]) => [v, k]));
+
+        const MOCK_PROFILES = [
+            { id: 'p1', handle: '@arjun_k', vibe: 'Tamil & Korean Thrillers', bio: 'If it doesn’t hook you in 10 minutes, it’s a pass.', avatarColor: 'from-rose-500 to-amber-500', topMovies: ['m1', 'm2', 'm5', 'm6'] },
+            { id: 'p2', handle: '@meera_v', vibe: 'Mind-Bending Sci-Fi', bio: 'Zero filler. Strictly re-watchable bangers.', avatarColor: 'from-sky-500 to-indigo-500', topMovies: ['m3', 'm4', 'm9', 'm12'] },
+            { id: 'p3', handle: '@rohan_d', vibe: 'Malayalam & Hindi Gems', bio: 'Story first, hype second. No comment wars.', avatarColor: 'from-emerald-500 to-teal-500', topMovies: ['m7', 'm8', 'm10', 'm20'] },
+            { id: 'p4', handle: '@sara_m', vibe: 'Dark Comedy & Crime', bio: 'Here for chaos and killer endings.', avatarColor: 'from-fuchsia-500 to-pink-500', topMovies: ['m11', 'm14', 'm18', 'm24'] }
+        ];
             showcaseIds: ['m1', 'm2', 'm3', 'm5', 'm7', 'm9'],
             libraryIds: ['m1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7', 'm8', 'm9', 'm10'],
             watchlistIds: ['m19', 'm23'],
@@ -459,6 +459,13 @@
             buildFeedQueue();
             updateHeaderCounts();
             renderFeed();
+            lucide.createIcons();
+        }
+
+        function openSettingsModal() {
+            const input = document.getElementById('tmdb-key-input');
+            if (input) input.value = localStorage.getItem('krate_tmdb_key') || '';
+            document.getElementById('settings-modal').classList.remove('hidden');
             lucide.createIcons();
         }
 
