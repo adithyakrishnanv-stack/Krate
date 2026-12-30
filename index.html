@@ -36,7 +36,6 @@
     </script>
 
     <style>
-        /* Custom base styles and Apple-inspired smooth physics */
         body {
             background-color: #000000;
             color: #F5F5F7;
@@ -44,54 +43,33 @@
             overscroll-behavior-y: none;
             font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', sans-serif;
         }
-        /* Hide scrollbars for horizontal filter pills */
-        .no-scrollbar::-webkit-scrollbar {
-            display: none;
-        }
-        .no-scrollbar {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-        }
-        /* Card Swipe Animations */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
         .swipe-card {
             transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s ease;
             will-change: transform, opacity;
             touch-action: none;
         }
-        .swipe-left {
-            transform: translateX(-125%) rotate(-10deg) !important;
-            opacity: 0 !important;
-        }
-        .swipe-right {
-            transform: translateX(125%) rotate(10deg) !important;
-            opacity: 0 !important;
-        }
-        .swipe-up {
-            transform: translateY(-115%) scale(0.95) !important;
-            opacity: 0 !important;
-        }
-        /* Glass surface utility */
+        .swipe-left { transform: translateX(-125%) rotate(-10deg) !important; opacity: 0 !important; }
+        .swipe-right { transform: translateX(125%) rotate(10deg) !important; opacity: 0 !important; }
+        .swipe-up { transform: translateY(-115%) scale(0.95) !important; opacity: 0 !important; }
         .apple-glass {
             background: rgba(28, 28, 30, 0.72);
             backdrop-filter: blur(20px);
             -webkit-backdrop-filter: blur(20px);
             border: 1px solid rgba(255, 255, 255, 0.08);
         }
-        /* Toast animation */
         @keyframes toastSlide {
             0% { transform: translate(-50%, -16px); opacity: 0; }
             15% { transform: translate(-50%, 0); opacity: 1; }
             85% { transform: translate(-50%, 0); opacity: 1; }
             100% { transform: translate(-50%, -16px); opacity: 0; }
         }
-        .animate-toast {
-            animation: toastSlide 2.1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-        }
+        .animate-toast { animation: toastSlide 2.1s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
     </style>
 </head>
 <body class="flex justify-center min-h-screen bg-black">
 
-    <!-- Mobile-First App Container -->
     <div id="app" class="relative w-full max-w-[430px] min-h-screen bg-[#000000] flex flex-col border-x border-white/[0.06] overflow-x-hidden">
         <!-- Top Header -->
         <header class="sticky top-0 z-30 bg-black/80 backdrop-blur-2xl border-b border-white/[0.06] px-5 py-3.5 flex items-center justify-between">
@@ -105,19 +83,17 @@
                 </button>
                 <button onclick="switchTab('vault')" class="flex items-center gap-2 bg-white/[0.06] border border-white/[0.08] px-3 py-1.5 rounded-full text-[11px] font-semibold text-white hover:bg-white/[0.1] transition">
                     <span class="w-1.5 h-1.5 rounded-full bg-banger"></span>
-                    <span id="header-showcase-count">6 / 20</span>
+                    <span id="header-showcase-count">0 / 20</span>
                 </button>
             </div>
         </header>
 
         <!-- Main Content Area -->
         <main class="flex-1 flex flex-col pb-20">
-            <!-- Toast Container -->
             <div id="toast-container" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2 pointer-events-none"></div>
 
             <!-- FEED / DISCOVER TAB -->
             <section id="tab-feed" class="relative flex-1 flex flex-col px-3 pt-2 pb-2">
-                <!-- Floating Compact Filter Button -->
                 <div class="absolute top-4 left-5 z-20">
                     <button onclick="toggleFilterPopover()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full apple-glass text-[11px] font-semibold text-white shadow-lg">
                         <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-zinc-300"></i>
@@ -150,14 +126,12 @@
                     </button>
                 </div>
 
-                <!-- Sub-tabs -->
                 <div class="grid grid-cols-3 border-b border-white/10 text-xs font-semibold">
                     <button id="vsub-showcase" onclick="switchVaultSubTab('showcase')" class="py-2.5 border-b-2 border-white text-white transition">Showcase <span id="vsub-showcase-count" class="text-zinc-400"></span></button>
                     <button id="vsub-library" onclick="switchVaultSubTab('library')" class="py-2.5 border-b-2 border-transparent text-zinc-500 transition">Library <span id="vsub-library-count"></span></button>
                     <button id="vsub-watchlist" onclick="switchVaultSubTab('watchlist')" class="py-2.5 border-b-2 border-transparent text-zinc-500 transition">Watchlist <span id="vsub-watchlist-count"></span></button>
                 </div>
 
-                <!-- Showcase Panel -->
                 <div id="vault-panel-showcase" class="space-y-3">
                     <div id="showcase-lang-pills" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
                     <div id="showcase-genre-pills" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
@@ -165,10 +139,16 @@
                         <select id="showcase-lang-select" onchange="setShowcaseFilter(this.value, state.showcaseGenre)" class="bg-zinc-900 border border-white/10 rounded-xl px-2.5 py-2 text-xs text-white"></select>
                         <select id="showcase-genre-select" onchange="setShowcaseFilter(state.showcaseLang, this.value)" class="bg-zinc-900 border border-white/10 rounded-xl px-2.5 py-2 text-xs text-white"></select>
                     </div>
+                    <div id="showcase-add-bar" class="hidden flex items-center justify-between bg-white/[0.04] border border-white/10 rounded-xl px-3 py-2">
+                        <span id="showcase-add-label" class="text-[11px] font-semibold text-zinc-300">Dedicated Top 10 List</span>
+                        <button onclick="openAddToListModal()" class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-white text-black text-[10px] font-bold hover:bg-zinc-200 transition">
+                            <i data-lucide="plus" class="w-3 h-3"></i>
+                            Add Movie
+                        </button>
+                    </div>
                     <div id="showcase-grid" class="grid grid-cols-2 gap-2.5"></div>
                 </div>
 
-                <!-- Library Panel -->
                 <div id="vault-panel-library" class="hidden space-y-3">
                     <input id="library-search" oninput="renderVault()" type="text" placeholder="Search your library..." class="w-full bg-zinc-900 border border-white/10 rounded-xl px-3.5 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none">
                     <div class="grid grid-cols-2 gap-2">
@@ -178,7 +158,6 @@
                     <div id="library-list" class="space-y-2"></div>
                 </div>
 
-                <!-- Watchlist Panel -->
                 <div id="vault-panel-watchlist" class="hidden space-y-2">
                     <div id="watchlist-list" class="space-y-2"></div>
                 </div>
@@ -189,14 +168,15 @@
                 <div class="flex items-center justify-between">
                     <div>
                         <h2 class="font-display font-bold text-base text-white">Curators</h2>
-                        <p class="text-[11px] text-zinc-400">Match taste & find shared watchlist picks.</p>
+                        <p class="text-[11px] text-zinc-400">Connect accounts via Supabase for live friend sync.</p>
                     </div>
-                    <span id="profile-counter" class="text-[11px] font-bold text-zinc-400 bg-white/5 border border-white/10 px-2.5 py-1 rounded-full">1 / 4</span>
                 </div>
-                <div id="profile-card-container"></div>
-                <div class="flex items-center justify-center gap-3 pt-1">
-                    <button onclick="state.currentProfileIndex=(state.currentProfileIndex-1+MOCK_PROFILES.length)%MOCK_PROFILES.length; renderProfiles();" class="px-4 py-2 rounded-full bg-white/[0.06] border border-white/10 text-xs font-semibold text-white hover:bg-white/15 transition">← Prev</button>
-                    <button onclick="state.currentProfileIndex=(state.currentProfileIndex+1)%MOCK_PROFILES.length; renderProfiles();" class="px-4 py-2 rounded-full bg-white text-black text-xs font-bold hover:bg-zinc-200 transition">Next →</button>
+                <div class="rounded-2xl bg-white/[0.04] border border-white/10 p-5 text-center space-y-2">
+                    <div class="w-10 h-10 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center mx-auto">
+                        <i data-lucide="users" class="w-5 h-5 text-zinc-400"></i>
+                    </div>
+                    <div class="font-display font-bold text-sm text-white">Live Accounts Ready</div>
+                    <p class="text-xs text-zinc-400 leading-relaxed">Mock movies and fake profiles are removed. Connect a free <strong>Supabase</strong> project to enable real friend sign-ups, shared watchlists, and Taste Match %.</p>
                 </div>
             </section>
         </main>
@@ -217,6 +197,24 @@
                 <span>Curators</span>
             </button>
         </nav>
+
+        <!-- SETTINGS / TMDB API MODAL -->
+        <div id="settings-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-md p-4">
+            <div class="w-full max-w-[360px] bg-[#18181b] border border-cardBorder rounded-3xl p-5 shadow-2xl space-y-4">
+                <div class="flex items-center justify-between">
+                    <h3 class="font-display font-bold text-sm text-white">Live Movie API (TMDB)</h3>
+                    <button onclick="closeSettingsModal()" class="p-1.5 rounded-full bg-zinc-800 text-zinc-400 hover:text-white">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+                <p class="text-xs text-zinc-400 leading-relaxed">Saved only in your browser. When deployed on Vercel with <code class="text-white">/api/tmdb</code>, friends get live movies automatically with zero key needed.</p>
+                <input id="tmdb-key-input" type="password" placeholder="Paste TMDB API Key (v3 auth)" class="w-full bg-black/60 border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:outline-none">
+                <div class="flex items-center gap-2">
+                    <button onclick="saveTmdbKey()" class="flex-1 py-2.5 rounded-full bg-white text-black font-bold text-xs hover:bg-zinc-200 transition">Load Live Movies</button>
+                    <button onclick="clearTmdbKey()" class="px-4 py-2.5 rounded-full bg-zinc-800 border border-zinc-700 text-xs font-semibold text-zinc-300 hover:text-white transition">Clear</button>
+                </div>
+            </div>
+        </div>
 
         <!-- TASTE ONBOARDING MODAL -->
         <div id="onboarding-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-md p-4">
@@ -281,68 +279,26 @@
             </div>
         </div>
 
-        <!-- ========================================== -->
-        <!-- LIVE TMDB API SETTINGS MODAL               -->
-        <!-- ========================================== -->
-        <div id="settings-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-md p-4">
+        <!-- ADD TO DEDICATED TOP 10 MODAL -->
+        <div id="add-list-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-md p-4">
             <div class="w-full max-w-[360px] bg-[#18181b] border border-cardBorder rounded-3xl p-5 shadow-2xl space-y-4">
                 <div class="flex items-center justify-between">
                     <div>
-                        <h3 class="font-display font-bold text-base text-white">Live Movie Data (TMDB)</h3>
-                        <p class="text-[11px] text-zinc-400">Saved locally in your browser only.</p>
+                        <h3 id="add-list-title" class="font-display font-bold text-sm text-white">Add to Top 10</h3>
+                        <p class="text-[11px] text-zinc-400">Pick from your Library to add to this list.</p>
                     </div>
-                    <button onclick="closeSettingsModal()" class="p-1.5 rounded-full bg-zinc-800 text-zinc-400 hover:text-white">
+                    <button onclick="closeAddToListModal()" class="p-1.5 rounded-full bg-zinc-800 text-zinc-400 hover:text-white">
                         <i data-lucide="x" class="w-4 h-4"></i>
                     </button>
                 </div>
-                <div class="space-y-1.5">
-                    <label class="text-[11px] font-semibold text-zinc-300">TMDB API Key (v3 auth)</label>
-                    <input id="tmdb-key-input" type="password" placeholder="Paste your API key here..."
-                        class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-banger">
-                </div>
-                <div class="grid grid-cols-2 gap-2">
-                    <button onclick="saveTmdbKey()" class="py-2.5 rounded-xl bg-emeraldMatch text-[#09090b] font-bold text-xs hover:brightness-110 active:scale-95 transition">
-                        Load Live Movies
-                    </button>
-                    <button onclick="clearTmdbKey()" class="py-2.5 rounded-xl bg-zinc-800 border border-zinc-700 text-zinc-300 font-semibold text-xs hover:bg-zinc-700 transition">
-                        Use Demo Data
-                    </button>
-                </div>
+                <div id="add-list-candidates" class="max-h-72 overflow-y-auto space-y-2 pr-1"></div>
             </div>
         </div>
-
     </div>
 
     <script>
-        // ============================================================
-        // 1. RICH MOCK DATASET (26 RECOGNIZABLE MOVIES)
-        // ============================================================
-        const MOVIES = [
-            { id: 'm1', title: 'Kaithi', year: 2019, runtime: '145m', lang: 'Tamil', genre: 'Crime', hook: 'One night. One truck. Pure adrenaline with zero songs.', gradient: 'from-amber-700 via-zinc-900 to-black', accent: '#F59E0B', icon: 'truck' },
-            { id: 'm2', title: 'Vikram', year: 2022, runtime: '175m', lang: 'Tamil', genre: 'Thriller', hook: 'A masked vigilante triggers an all-out underworld war.', gradient: 'from-red-800 via-zinc-900 to-black', accent: '#EF4444', icon: 'crosshair' },
-            { id: 'm3', title: 'Inception', year: 2010, runtime: '148m', lang: 'English', genre: 'Sci-Fi', hook: 'A heist inside the architecture of your own dreams.', gradient: 'from-sky-700 via-slate-900 to-black', accent: '#38BDF8', icon: 'compass' },
-            { id: 'm4', title: 'Interstellar', year: 2014, runtime: '169m', lang: 'English', genre: 'Sci-Fi', hook: 'Love and gravity transcend time across dying galaxies.', gradient: 'from-indigo-800 via-zinc-950 to-black', accent: '#818CF8', icon: 'orbit' },
-            { id: 'm5', title: 'Parasite', year: 2019, runtime: '132m', lang: 'Korean', genre: 'Thriller', hook: 'A dark class satire that flips upside down halfway through.', gradient: 'from-emerald-800 via-zinc-900 to-black', accent: '#10B981', icon: 'home' },
-            { id: 'm6', title: 'Oldboy', year: 2003, runtime: '120m', lang: 'Korean', genre: 'Crime', hook: 'Fifteen years locked up. Five days to find out why.', gradient: 'from-purple-900 via-zinc-900 to-black', accent: '#A855F7', icon: 'hammer' },
-            { id: 'm7', title: 'Drishyam', year: 2013, runtime: '160m', lang: 'Malayalam', genre: 'Thriller', hook: 'A cinema-loving dad builds the ultimate airtight alibi.', gradient: 'from-teal-800 via-zinc-900 to-black', accent: '#14B8A6', icon: 'shield' },
-            { id: 'm8', title: 'Manjummel Boys', year: 2024, runtime: '135m', lang: 'Malayalam', genre: 'Drama', hook: 'Friendship forged in the pitch-black depths of Guna Caves.', gradient: 'from-cyan-800 via-slate-900 to-black', accent: '#06B6D4', icon: 'mountain' },
-            { id: 'm9', title: 'Andhadhun', year: 2018, runtime: '139m', lang: 'Hindi', genre: 'Thriller', hook: 'A blind pianist witnesses a murder he cannot report.', gradient: 'from-yellow-700 via-zinc-900 to-black', accent: '#EAB308', icon: 'music' },
-            { id: 'm10', title: 'Gangs of Wasseypur', year: 2012, runtime: '160m', lang: 'Hindi', genre: 'Crime', hook: 'Three generations of chaotic, darkly hilarious revenge.', gradient: 'from-orange-800 via-stone-900 to-black', accent: '#F97316', icon: 'flame' },
-            { id: 'm11', title: 'The Dark Knight', year: 2008, runtime: '152m', lang: 'English', genre: 'Crime', hook: 'Chaos meets order in Gotham’s most electric showdown.', gradient: 'from-blue-900 via-slate-950 to-black', accent: '#60A5FA', icon: 'moon' },
-            { id: 'm12', title: 'Se7en', year: 1995, runtime: '127m', lang: 'English', genre: 'Thriller', hook: 'Rain, dread, and the most unforgettable final box ever.', gradient: 'from-stone-700 via-zinc-900 to-black', accent: '#A8A29E', icon: 'eye' },
-            { id: 'm13', title: 'Prisoners', year: 2013, runtime: '153m', lang: 'English', genre: 'Thriller', hook: 'How far would a desperate father go past the law?', gradient: 'from-slate-700 via-zinc-900 to-black', accent: '#94A3B8', icon: 'lock' },
-            { id: 'm14', title: 'Superbad', year: 2007, runtime: '113m', lang: 'English', genre: 'Comedy', hook: 'McLovin and one legendary night before graduation.', gradient: 'from-pink-700 via-zinc-900 to-black', accent: '#F472B6', icon: 'party-popper' },
-            { id: 'm15', title: 'The Hangover', year: 2009, runtime: '100m', lang: 'English', genre: 'Comedy', hook: 'A Vegas bachelor party gone completely off the rails.', gradient: 'from-fuchsia-800 via-zinc-900 to-black', accent: '#E879F9', icon: 'dice-5' },
-            { id: 'm16', title: 'Whiplash', year: 2014, runtime: '107m', lang: 'English', genre: 'Drama', hook: 'Blood, sweat, and tempo pushed past the breaking point.', gradient: 'from-amber-800 via-stone-950 to-black', accent: '#D97706', icon: 'zap' },
-            { id: 'm17', title: 'Zodiac', year: 2007, runtime: '157m', lang: 'English', genre: 'Crime', hook: 'Obsession eats three men alive chasing a shadow.', gradient: 'from-emerald-900 via-slate-900 to-black', accent: '#34D399', icon: 'search' },
-            { id: 'm18', title: 'Knives Out', year: 2019, runtime: '130m', lang: 'English', genre: 'Comedy', hook: 'A razor-sharp whodunit where everyone is a suspect.', gradient: 'from-rose-800 via-zinc-900 to-black', accent: '#FB7185', icon: 'sparkles' },
-            { id: 'm19', title: 'Memories of Murder', year: 2003, runtime: '131m', lang: 'Korean', genre: 'Crime', hook: 'Bong Joon-ho’s haunting masterpiece of an unsolved hunt.', gradient: 'from-lime-900 via-zinc-900 to-black', accent: '#A3E635', icon: 'cloud-rain' },
-            { id: 'm20', title: 'Kumbalangi Nights', year: 2019, runtime: '135m', lang: 'Malayalam', genre: 'Drama', hook: 'Four chaotic brothers learn what home actually means.', gradient: 'from-cyan-900 via-zinc-900 to-black', accent: '#22D3EE', icon: 'waves' },
-            { id: 'm21', title: 'Super Deluxe', year: 2019, runtime: '176m', lang: 'Tamil', genre: 'Drama', hook: 'Four bizarre, colliding stories in one chaotic Chennai day.', gradient: 'from-violet-800 via-zinc-900 to-black', accent: '#A78BFA', icon: 'tv' },
-            { id: 'm22', title: 'Premam', year: 2015, runtime: '156m', lang: 'Malayalam', genre: 'Drama', hook: 'Three unforgettable chapters of first love and heartbreak.', gradient: 'from-rose-700 via-stone-900 to-black', accent: '#FDA4AF', icon: 'heart' },
-            { id: 'm23', title: 'The Invisible Guest', year: 2016, runtime: '106m', lang: 'Spanish', genre: 'Thriller', hook: 'A locked-room murder with a twist you will not see coming.', gradient: 'from-zinc-700 via-slate-900 to-black', accent: '#CBD5E1', icon: 'key' },
-            { id: 'm24', title: 'Wild Tales', year: 2014, runtime: '122m', lang: 'Spanish', genre: 'Comedy', hook: 'Six wildly unhinged stories of everyday people snapping.', gradient: 'from-red-700 via-stone-950 to-black', accent: '#F87171', icon: 'bomb' },
-        ];
+        // NO PRELOADED MOCK MOVIES — 100% live fetched from TMDB
+        let MOVIES = JSON.parse(localStorage.getItem('krate_movie_cache') || '[]');
         const LANGUAGES = ['All', 'English', 'Tamil', 'Malayalam', 'Hindi', 'Telugu', 'Kannada', 'Korean', 'Japanese', 'Spanish', 'French', 'German', 'Italian'];
         const GENRES = ['All', 'Thriller', 'Sci-Fi', 'Crime', 'Comedy', 'Drama'];
         const SHOWCASE_CAP = 20;
@@ -357,13 +313,7 @@
         const TMDB_GENRE_IDS = { Thriller: 53, 'Sci-Fi': 878, Crime: 80, Comedy: 35, Drama: 18 };
         const TMDB_ID_TO_GENRE = Object.fromEntries(Object.entries(TMDB_GENRE_IDS).map(([k, v]) => [v, k]));
 
-        const MOCK_PROFILES = [
-            { id: 'p1', handle: '@arjun_k', vibe: 'Tamil & Korean Thrillers', bio: 'If it doesn’t hook you in 10 minutes, it’s a pass.', avatarColor: 'from-rose-500 to-amber-500', topMovies: ['m1', 'm2', 'm5', 'm6'], watchlist: ['m11', 'm13', 'm19'] },
-            { id: 'p2', handle: '@meera_v', vibe: 'Mind-Bending Sci-Fi', bio: 'Zero filler. Strictly re-watchable bangers.', avatarColor: 'from-sky-500 to-indigo-500', topMovies: ['m3', 'm4', 'm9', 'm12'], watchlist: ['m12', 'm16', 'm17'] },
-            { id: 'p3', handle: '@rohan_d', vibe: 'Malayalam & Hindi Gems', bio: 'Story first, hype second. No comment wars.', avatarColor: 'from-emerald-500 to-teal-500', topMovies: ['m7', 'm8', 'm10', 'm20'], watchlist: ['m11', 'm12', 'm21'] },
-            { id: 'p4', handle: '@sara_m', vibe: 'Dark Comedy & Crime', bio: 'Here for chaos and killer endings.', avatarColor: 'from-fuchsia-500 to-pink-500', topMovies: ['m11', 'm14', 'm18', 'm24'], watchlist: ['m12', 'm15', 'm23'] }
-        ];
-
+        const savedUserData = JSON.parse(localStorage.getItem('krate_user_data') || '{}');
         const state = {
             activeTab: 'feed',
             vaultSubTab: 'showcase',
@@ -375,144 +325,110 @@
             showcaseGenre: 'All',
             libLang: 'All',
             libGenre: 'All',
-            showcaseIds: ['m1', 'm2', 'm3', 'm4', 'm5', 'm6'],
-            libraryIds: ['m1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7', 'm8', 'm9', 'm10'],
-            watchlistIds: ['m11', 'm12'],
-            passedIds: [],
+            showcaseIds: savedUserData.showcaseIds || [],
+            libraryIds: savedUserData.libraryIds || [],
+            watchlistIds: savedUserData.watchlistIds || [],
+            passedIds: savedUserData.passedIds || [],
+            pinnedDaysAgo: savedUserData.pinnedDaysAgo || {},
+            customTopLists: JSON.parse(localStorage.getItem('krate_custom_top_lists') || '{}'),
             feedQueue: [],
-            pinnedDaysAgo: { m1: 42, m2: 18, m3: 30, m4: 12, m5: 55, m6: 7 },
-            currentProfileIndex: 0,
-            followedProfiles: [],
             pendingSwapMovieId: null,
             faceoffPairIds: [],
             faceoffOffset: 0
         };
 
-        function getMovie(id) {
-            return MOVIES.find(m => m.id === id) || {
-                id,
-                title: 'Unknown Movie',
-                year: '—',
-                runtime: '—',
-                lang: 'Other',
-                genre: 'Drama',
-                hook: '',
-                gradient: 'from-zinc-800 via-zinc-900 to-black',
-                accent: '#FF3B5C',
-                icon: 'film'
-            };
+        function persistState() {
+            localStorage.setItem('krate_user_data', JSON.stringify({
+                showcaseIds: state.showcaseIds,
+                libraryIds: state.libraryIds,
+                watchlistIds: state.watchlistIds,
+                passedIds: state.passedIds,
+                pinnedDaysAgo: state.pinnedDaysAgo
+            }));
+            localStorage.setItem('krate_movie_cache', JSON.stringify(MOVIES.slice(-250)));
         }
 
-        function sendMoviePick(handle, movieId) {
-            const m = getMovie(movieId);
-            const temp = document.createElement('textarea');
-            temp.value = `Hey ${handle}, we both have "${m.title}" on our KRATE Watchlist — want to watch it tonight?`;
-            document.body.appendChild(temp);
-            temp.select();
-            document.execCommand('copy');
-            document.body.removeChild(temp);
-            showToast(`Copied invite to send to ${handle}!`, 'emerald');
+        function getMovie(id) {
+            return MOVIES.find(m => m.id === id) || { id, title: 'Unknown Movie', year: '—', lang: '—', genre: '—', hook: '', gradient: 'from-zinc-800 to-black', icon: 'film' };
         }
 
         function showToast(message, tone = 'info') {
             const container = document.getElementById('toast-container');
             if (!container) return;
-            const styles = {
-                info: 'bg-zinc-900/95 border border-white/15 text-white',
-                emerald: 'bg-emeraldMatch text-[#09090b]',
-                banger: 'bg-banger text-white'
-            };
             const el = document.createElement('div');
-            el.className = `animate-toast px-4 py-2 rounded-full text-xs font-bold shadow-2xl ${styles[tone] || styles.info}`;
+            const colors = {
+                emerald: 'bg-emeraldMatch/95 text-[#09090b]',
+                banger: 'bg-banger text-white',
+                info: 'bg-zinc-900/95 text-white border border-white/15'
+            };
+            el.className = `animate-toast px-4 py-2 rounded-full text-xs font-bold shadow-2xl whitespace-nowrap ${colors[tone] || colors.info}`;
             el.textContent = message;
             container.appendChild(el);
             setTimeout(() => el.remove(), 2200);
         }
 
         function toggleFilterPopover() {
-            const pop = document.getElementById('filter-popover');
-            if (pop) pop.classList.toggle('hidden');
-        }
-
-        function updateFilterBtnLabel() {
-            const label = document.getElementById('filter-btn-label');
-            if (!label) return;
-            const l = state.selectedLang === 'All' ? '' : state.selectedLang;
-            const g = state.selectedGenre === 'All' ? '' : state.selectedGenre;
-            label.textContent = (l || g) ? [l, g].filter(Boolean).join(' • ') : 'Filters';
+            document.getElementById('filter-popover')?.classList.toggle('hidden');
         }
 
         function renderFilters() {
             const langSel = document.getElementById('feed-lang-select');
             const genreSel = document.getElementById('feed-genre-select');
-            if (langSel) {
-                langSel.innerHTML = LANGUAGES.map(l => `<option value="${l}" ${state.selectedLang === l ? 'selected' : ''}>${l === 'All' ? 'All Languages' : l}</option>`).join('');
+            if (langSel) langSel.innerHTML = LANGUAGES.map(l => `<option value="${l}" ${state.selectedLang === l ? 'selected' : ''}>${l === 'All' ? 'All Languages' : l}</option>`).join('');
+            if (genreSel) genreSel.innerHTML = GENRES.map(g => `<option value="${g}" ${state.selectedGenre === g ? 'selected' : ''}>${g === 'All' ? 'All Genres' : g}</option>`).join('');
+            const label = document.getElementById('filter-btn-label');
+            if (label) {
+                if (state.selectedLang === 'All' && state.selectedGenre === 'All') label.textContent = 'Filters';
+                else label.textContent = [state.selectedLang !== 'All' ? state.selectedLang : '', state.selectedGenre !== 'All' ? state.selectedGenre : ''].filter(Boolean).join(' • ');
             }
-            if (genreSel) {
-                genreSel.innerHTML = GENRES.map(g => `<option value="${g}" ${state.selectedGenre === g ? 'selected' : ''}>${g === 'All' ? 'All Genres' : g}</option>`).join('');
-            }
-            updateFilterBtnLabel();
         }
 
         function scoreMoviePreference(m) {
-            let score = 0;
-            // Base explicit onboarding preferences
-            if (state.preferredLangs.includes(m.lang)) score += 4;
-            if (state.preferredGenres.includes(m.genre)) score += 3;
-
-            // Affinity boost from movies already saved in Library as Bangers
-            const libMovies = state.libraryIds.map(id => getMovie(id));
-            const langHits = libMovies.filter(x => x.lang === m.lang).length;
-            const genreHits = libMovies.filter(x => x.genre === m.genre).length;
-            score += Math.min(langHits, 4) * 1.2 + Math.min(genreHits, 4) * 1.0;
-
-            // Small tie-breaker jitter so the deck feels fresh & non-repetitive
-            score += Math.random() * 1.5;
+            let score = Math.random() * 1.5;
+            if (state.preferredLangs.includes(m.lang)) score += 3;
+            if (state.preferredGenres.includes(m.genre)) score += 2;
+            const likedLangs = state.libraryIds.map(id => getMovie(id).lang);
+            const likedGenres = state.libraryIds.map(id => getMovie(id).genre);
+            if (likedLangs.includes(m.lang)) score += 1.5;
+            if (likedGenres.includes(m.genre)) score += 1;
             return score;
         }
 
         function buildFeedQueue() {
-            const seen = new Set([...state.libraryIds, ...state.passedIds, ...state.watchlistIds]);
+            const seen = new Set([...state.libraryIds, ...state.passedIds]);
             const candidates = MOVIES.filter(m => {
                 if (seen.has(m.id)) return false;
                 if (state.selectedLang !== 'All' && m.lang !== state.selectedLang) return false;
                 if (state.selectedGenre !== 'All' && m.genre !== state.selectedGenre) return false;
                 return true;
             });
-            // Refined algorithm: rank by preferred languages, genres & library affinity
             candidates.sort((a, b) => scoreMoviePreference(b) - scoreMoviePreference(a));
             state.feedQueue = candidates.map(m => m.id);
         }
 
-        // ============================================================
-        // REDDIT-STYLE TASTE ONBOARDING
-        // ============================================================
         function openOnboarding() {
             renderOnboardingPills();
-            document.getElementById('onboarding-modal').classList.remove('hidden');
+            document.getElementById('onboarding-modal')?.classList.remove('hidden');
         }
 
         function renderOnboardingPills() {
-            const langBox = document.getElementById('onboard-langs');
-            const genreBox = document.getElementById('onboard-genres');
-            langBox.innerHTML = LANGUAGES.filter(l => l !== 'All').map(l => {
+            const lBox = document.getElementById('onboard-langs');
+            const gBox = document.getElementById('onboard-genres');
+            if (lBox) lBox.innerHTML = LANGUAGES.filter(l => l !== 'All').map(l => {
                 const active = state.preferredLangs.includes(l);
-                return `<button onclick="togglePref('lang','${l}')" class="px-3.5 py-2 rounded-full text-xs font-semibold transition border ${active ? 'bg-white text-black border-white' : 'bg-white/[0.04] text-zinc-300 border-white/10 hover:border-white/30'}">${l}</button>`;
+                return `<button onclick="togglePref('lang','${l}')" class="px-3 py-1.5 rounded-full text-xs font-semibold border transition ${active ? 'bg-white text-black border-white' : 'bg-white/5 text-zinc-400 border-white/10'}">${l}</button>`;
             }).join('');
-            genreBox.innerHTML = GENRES.filter(g => g !== 'All').map(g => {
+            if (gBox) gBox.innerHTML = GENRES.filter(g => g !== 'All').map(g => {
                 const active = state.preferredGenres.includes(g);
-                return `<button onclick="togglePref('genre','${g}')" class="px-3.5 py-2 rounded-full text-xs font-semibold transition border ${active ? 'bg-banger text-white border-banger' : 'bg-white/[0.04] text-zinc-300 border-white/10 hover:border-white/30'}">${g}</button>`;
+                return `<button onclick="togglePref('genre','${g}')" class="px-3 py-1.5 rounded-full text-xs font-semibold border transition ${active ? 'bg-banger text-white border-banger' : 'bg-white/5 text-zinc-400 border-white/10'}">${g}</button>`;
             }).join('');
         }
 
-        function togglePref(type, value) {
-            const list = type === 'lang' ? state.preferredLangs : state.preferredGenres;
-            const idx = list.indexOf(value);
-            if (idx >= 0) {
-                if (list.length > 1) list.splice(idx, 1);
-            } else {
-                list.push(value);
-            }
+        function togglePref(type, val) {
+            const arr = type === 'lang' ? state.preferredLangs : state.preferredGenres;
+            const idx = arr.indexOf(val);
+            if (idx === -1) arr.push(val);
+            else if (arr.length > 1) arr.splice(idx, 1);
             renderOnboardingPills();
         }
 
@@ -520,11 +436,25 @@
             localStorage.setItem('krate_pref_langs', JSON.stringify(state.preferredLangs));
             localStorage.setItem('krate_pref_genres', JSON.stringify(state.preferredGenres));
             localStorage.setItem('krate_onboarded', '1');
-            document.getElementById('onboarding-modal').classList.add('hidden');
-            buildFeedQueue();
-            renderFeed();
-            if (localStorage.getItem('krate_tmdb_key')) fetchLiveTmdbMovies();
-            showToast('Taste profile updated!', 'emerald');
+            document.getElementById('onboarding-modal')?.classList.add('hidden');
+            fetchLiveTmdbMovies();
+            showToast('Taste preferences saved!', 'emerald');
+        }
+
+        function getListKey(lang, genre) { return `${lang || 'All'}__${genre || 'All'}`; }
+        function saveCustomTopLists() { localStorage.setItem('krate_custom_top_lists', JSON.stringify(state.customTopLists)); }
+        function getDedicatedList(lang, genre) {
+            const key = getListKey(lang, genre);
+            if (!Array.isArray(state.customTopLists[key])) {
+                state.customTopLists[key] = state.libraryIds.filter(id => {
+                    const m = getMovie(id);
+                    if (lang !== 'All' && m.lang !== lang) return false;
+                    if (genre !== 'All' && m.genre !== genre) return false;
+                    return true;
+                }).slice(0, 10);
+                saveCustomTopLists();
+            }
+            return state.customTopLists[key];
         }
 
         function setShowcaseFilter(lang, genre) {
@@ -533,34 +463,92 @@
             renderVault();
         }
 
-        function refreshRandomDrop() {
-            if (localStorage.getItem('krate_tmdb_key')) {
-                fetchLiveTmdbMovies();
-                return;
+        function openAddToListModal() {
+            const isOverall = state.showcaseLang === 'All' && state.showcaseGenre === 'All';
+            if (isOverall) return;
+            const list = getDedicatedList(state.showcaseLang, state.showcaseGenre);
+            const titleEl = document.getElementById('add-list-title');
+            if (titleEl) titleEl.textContent = `Add to ${state.showcaseLang === 'All' ? '' : state.showcaseLang + ' '}${state.showcaseGenre === 'All' ? '' : state.showcaseGenre + ' '}Top 10`;
+            const candidates = state.libraryIds.filter(id => !list.includes(id));
+            const box = document.getElementById('add-list-candidates');
+            if (box) {
+                box.innerHTML = candidates.length ? candidates.map(id => {
+                    const m = getMovie(id);
+                    return `<div class="flex items-center justify-between gap-2 bg-zinc-900/80 border border-white/10 rounded-xl p-2.5">
+                        <div class="min-w-0">
+                            <div class="font-display font-bold text-xs text-white truncate">${m.title}</div>
+                            <div class="text-[10px] text-zinc-400">${m.lang} • ${m.genre} • ${m.year}</div>
+                        </div>
+                        <button onclick="addMovieToDedicatedList('${m.id}')" class="shrink-0 px-3 py-1 rounded-full bg-white text-black text-[10px] font-bold hover:bg-zinc-200 transition">+ Add</button>
+                    </div>`;
+                }).join('') : `<div class="text-center py-6 text-xs text-zinc-500">All Library movies are already in this list!</div>`;
             }
-            state.passedIds = [];
-            buildFeedQueue();
-            renderFeed();
-            showToast('Pulled a fresh movie drop!', 'info');
+            document.getElementById('add-list-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+        function closeAddToListModal() { document.getElementById('add-list-modal').classList.add('hidden'); }
+        function addMovieToDedicatedList(movieId) {
+            const list = getDedicatedList(state.showcaseLang, state.showcaseGenre);
+            if (!list.includes(movieId)) {
+                list.unshift(movieId);
+                saveCustomTopLists();
+                showToast(`Added "${getMovie(movieId).title}" to Top 10`, 'emerald');
+            }
+            openAddToListModal();
+            renderVault();
+        }
+        function removeFromDedicatedList(movieId) {
+            const key = getListKey(state.showcaseLang, state.showcaseGenre);
+            state.customTopLists[key] = getDedicatedList(state.showcaseLang, state.showcaseGenre).filter(id => id !== movieId);
+            saveCustomTopLists();
+            showToast(`Removed "${getMovie(movieId).title}"`, 'info');
+            renderVault();
+        }
+
+        function removeFromLibrary(movieId) {
+            const m = getMovie(movieId);
+            state.libraryIds = state.libraryIds.filter(id => id !== movieId);
+            state.showcaseIds = state.showcaseIds.filter(id => id !== movieId);
+            Object.keys(state.customTopLists).forEach(k => {
+                state.customTopLists[k] = state.customTopLists[k].filter(id => id !== movieId);
+            });
+            saveCustomTopLists();
+            persistState();
+            updateHeaderCounts();
+            showToast(`Removed "${m.title}" from Library`, 'info');
+            renderVault();
+        }
+
+        function removeFromWatchlist(movieId) {
+            state.watchlistIds = state.watchlistIds.filter(id => id !== movieId);
+            persistState();
+            updateHeaderCounts();
+            showToast(`Removed "${getMovie(movieId).title}"`, 'info');
+            renderVault();
+        }
+
+        function moveWatchlistToLibrary(movieId) {
+            state.watchlistIds = state.watchlistIds.filter(id => id !== movieId);
+            if (!state.libraryIds.includes(movieId)) state.libraryIds.unshift(movieId);
+            persistState();
+            updateHeaderCounts();
+            showToast(`Moved "${getMovie(movieId).title}" to Library`, 'emerald');
+            renderVault();
         }
 
         function updateHeaderCounts() {
-            const headerCount = document.getElementById('header-showcase-count');
-            if (headerCount) headerCount.textContent = `${state.showcaseIds.length} / ${SHOWCASE_CAP}`;
-            const vShowcase = document.getElementById('vsub-showcase-count');
-            if (vShowcase) vShowcase.textContent = `(${state.showcaseIds.length})`;
-            const vLibrary = document.getElementById('vsub-library-count');
-            if (vLibrary) vLibrary.textContent = `(${state.libraryIds.length})`;
-            const vWatchlist = document.getElementById('vsub-watchlist-count');
-            if (vWatchlist) vWatchlist.textContent = `(${state.watchlistIds.length})`;
+            const h = document.getElementById('header-showcase-count');
+            if (h) h.textContent = `${state.showcaseIds.length} / ${SHOWCASE_CAP}`;
+            const vs = document.getElementById('vsub-showcase-count'); if (vs) vs.textContent = `(${state.showcaseIds.length})`;
+            const vl = document.getElementById('vsub-library-count'); if (vl) vl.textContent = `(${state.libraryIds.length})`;
+            const vw = document.getElementById('vsub-watchlist-count'); if (vw) vw.textContent = `(${state.watchlistIds.length})`;
         }
 
         function switchVaultSubTab(subTab) {
             state.vaultSubTab = subTab;
             ['showcase', 'library', 'watchlist'].forEach(t => {
+                document.getElementById(`vault-panel-${t}`)?.classList.toggle('hidden', t !== subTab);
                 const btn = document.getElementById(`vsub-${t}`);
-                const panel = document.getElementById(`vault-panel-${t}`);
-                if (panel) panel.classList.toggle('hidden', t !== subTab);
                 if (btn) {
                     btn.classList.toggle('border-white', t === subTab);
                     btn.classList.toggle('text-white', t === subTab);
@@ -573,8 +561,6 @@
 
         function renderVault() {
             updateHeaderCounts();
-
-            // Populate filter selects
             const populateSelect = (id, items, selected, allLabel) => {
                 const el = document.getElementById(id);
                 if (!el) return;
@@ -585,129 +571,85 @@
             populateSelect('lib-lang-select', LANGUAGES, state.libLang, 'All Languages');
             populateSelect('lib-genre-select', GENRES, state.libGenre, 'All Genres');
 
-            // Render dedicated quick-tap Top 10 pills for Languages & Genres
             const langPills = document.getElementById('showcase-lang-pills');
-            if (langPills) {
-                langPills.innerHTML = LANGUAGES.map(l => {
-                    const active = state.showcaseLang === l;
-                    const label = l === 'All' ? 'All Top 20' : `${l}`;
-                    return `<button onclick="setShowcaseFilter('${l}', state.showcaseGenre)" class="shrink-0 px-3 py-1.5 rounded-full text-[11px] font-semibold border transition ${active ? 'bg-white text-black border-white' : 'bg-white/[0.04] text-zinc-400 border-white/10 hover:text-white'}">${label}</button>`;
-                }).join('');
-            }
+            if (langPills) langPills.innerHTML = LANGUAGES.map(l => `<button onclick="setShowcaseFilter('${l}', state.showcaseGenre)" class="shrink-0 px-3 py-1.5 rounded-full text-[11px] font-semibold border transition ${state.showcaseLang === l ? 'bg-white text-black border-white' : 'bg-white/[0.04] text-zinc-400 border-white/10 hover:text-white'}">${l === 'All' ? 'All Top 20' : l}</button>`).join('');
             const genrePills = document.getElementById('showcase-genre-pills');
-            if (genrePills) {
-                genrePills.innerHTML = GENRES.map(g => {
-                    const active = state.showcaseGenre === g;
-                    const label = g === 'All' ? 'All Genres' : `${g} Top 10`;
-                    return `<button onclick="setShowcaseFilter(state.showcaseLang, '${g}')" class="shrink-0 px-3 py-1 rounded-full text-[10px] font-semibold border transition ${active ? 'bg-banger text-white border-banger' : 'bg-white/[0.03] text-zinc-400 border-white/10 hover:text-white'}">${label}</button>`;
-                }).join('');
-            }
+            if (genrePills) genrePills.innerHTML = GENRES.map(g => `<button onclick="setShowcaseFilter(state.showcaseLang, '${g}')" class="shrink-0 px-3 py-1 rounded-full text-[10px] font-semibold border transition ${state.showcaseGenre === g ? 'bg-banger text-white border-banger' : 'bg-white/[0.03] text-zinc-400 border-white/10 hover:text-white'}">${g === 'All' ? 'All Genres' : g + ' Top 10'}</button>`).join('');
 
-            // Scope label
+            const isOverall = state.showcaseLang === 'All' && state.showcaseGenre === 'All';
             const scopeLabel = document.getElementById('showcase-scope-label');
-            if (scopeLabel) {
-                const isOverall = state.showcaseLang === 'All' && state.showcaseGenre === 'All';
-                scopeLabel.textContent = isOverall ? 'Overall Top 20' : `${state.showcaseLang} • ${state.showcaseGenre} Top 10`;
+            if (scopeLabel) scopeLabel.textContent = isOverall ? 'Overall Top 20' : `${state.showcaseLang} • ${state.showcaseGenre} Top 10`;
+
+            const addBar = document.getElementById('showcase-add-bar');
+            const addLabel = document.getElementById('showcase-add-label');
+            if (addBar) {
+                addBar.classList.toggle('hidden', isOverall);
+                if (!isOverall && addLabel) addLabel.textContent = `Separate Top 10 List (${getDedicatedList(state.showcaseLang, state.showcaseGenre).length})`;
             }
 
-            // 1. Showcase Grid
             const showcaseGrid = document.getElementById('showcase-grid');
             if (showcaseGrid) {
-                const isOverall = state.showcaseLang === 'All' && state.showcaseGenre === 'All';
-                const sourceList = isOverall ? state.showcaseIds : state.libraryIds;
-                const filteredShowcase = sourceList.filter(id => {
+                const list = isOverall ? state.showcaseIds.slice(0, SHOWCASE_CAP) : getDedicatedList(state.showcaseLang, state.showcaseGenre);
+                showcaseGrid.innerHTML = list.length ? list.map((id, i) => {
                     const m = getMovie(id);
-                    if (state.showcaseLang !== 'All' && m.lang !== state.showcaseLang) return false;
-                    if (state.showcaseGenre !== 'All' && m.genre !== state.showcaseGenre) return false;
-                    return true;
-                }).slice(0, isOverall ? SHOWCASE_CAP : 10);
-                showcaseGrid.innerHTML = filteredShowcase.length ? filteredShowcase.map((id, i) => {
-                    const m = getMovie(id);
-                    const inShowcase = state.showcaseIds.includes(id);
-                    const poster = m.posterUrl
-                        ? `<img src="${m.posterUrl}" alt="${m.title}" class="absolute inset-0 w-full h-full object-cover" onerror="this.style.display='none'">`
-                        : `<div class="absolute inset-0 flex items-center justify-center opacity-25"><i data-lucide="${m.icon || 'film'}" class="w-10 h-10 text-white"></i></div>`;
-                    return `
-                        <div class="relative aspect-[2/3] rounded-2xl overflow-hidden bg-gradient-to-b ${m.gradient} border border-white/10 flex flex-col justify-between p-2.5">
-                            ${poster}
-                            <div class="absolute inset-0 bg-gradient-to-t from-black via-black/30 to-black/20 pointer-events-none"></div>
-                            <div class="relative z-10 flex items-center justify-between">
-                                <span class="text-[10px] font-bold bg-black/60 text-white px-2 py-0.5 rounded-full">#${i + 1}</span>
-                                <span class="text-[9px] font-semibold bg-black/60 text-zinc-300 px-2 py-0.5 rounded-full">${inShowcase ? `Pinned ${state.pinnedDaysAgo[id] || 0}d ago` : 'Top 10'}</span>
-                            </div>
-                            <div class="relative z-10 space-y-1.5">
-                                <div>
-                                    <div class="text-[9px] text-zinc-300">${m.lang} • ${m.genre}</div>
-                                    <div class="font-display font-bold text-xs text-white truncate">${m.title}</div>
-                                </div>
-                                <button onclick="toggleShowcase('${m.id}')" class="w-full py-1 rounded-lg bg-black/70 border border-white/15 text-[10px] font-semibold text-zinc-200 hover:bg-red-500/80 hover:text-white transition">
-                                    ${inShowcase ? 'Bench' : 'Pin Top 20'}
-                                </button>
-                            </div>
+                    const poster = m.posterUrl ? `<img src="${m.posterUrl}" alt="${m.title}" class="absolute inset-0 w-full h-full object-cover" onerror="this.style.display='none'">` : '';
+                    return `<div class="relative aspect-[2/3] rounded-2xl overflow-hidden bg-gradient-to-b ${m.gradient} border border-white/10 flex flex-col justify-between p-2.5">
+                        ${poster}
+                        <div class="absolute inset-0 bg-gradient-to-t from-black via-black/30 to-black/20 pointer-events-none"></div>
+                        <div class="relative z-10 flex items-center justify-between">
+                            <span class="text-[10px] font-bold bg-black/60 text-white px-2 py-0.5 rounded-full">#${i + 1}</span>
                         </div>
-                    `;
-                }).join('') : `<div class="col-span-2 text-center py-8 text-xs text-zinc-500">No saved movies match this language/genre yet.</div>`;
+                        <div class="relative z-10 space-y-1.5">
+                            <div>
+                                <div class="text-[9px] text-zinc-300">${m.lang} • ${m.genre}</div>
+                                <div class="font-display font-bold text-xs text-white truncate">${m.title}</div>
+                            </div>
+                            <button onclick="${isOverall ? `toggleShowcase('${m.id}')` : `removeFromDedicatedList('${m.id}')`}" class="w-full py-1 rounded-lg bg-black/70 border border-white/15 text-[10px] font-semibold text-zinc-200 hover:bg-red-500/80 hover:text-white transition">
+                                ${isOverall ? 'Bench' : 'Remove'}
+                            </button>
+                        </div>
+                    </div>`;
+                }).join('') : `<div class="col-span-2 text-center py-8 text-xs text-zinc-500">No movies pinned yet. Like movies in Discover or tap "+ Add Movie".</div>`;
             }
 
-            // 2. Library List
             const libList = document.getElementById('library-list');
             if (libList) {
                 const q = (document.getElementById('library-search')?.value || '').toLowerCase().trim();
-                const filteredLib = state.libraryIds.filter(id => {
+                const filtered = state.libraryIds.filter(id => {
                     const m = getMovie(id);
                     if (q && !m.title.toLowerCase().includes(q)) return false;
                     if (state.libLang !== 'All' && m.lang !== state.libLang) return false;
                     if (state.libGenre !== 'All' && m.genre !== state.libGenre) return false;
                     return true;
                 });
-                libList.innerHTML = filteredLib.length ? filteredLib.map(id => {
+                libList.innerHTML = filtered.length ? filtered.map(id => {
                     const m = getMovie(id);
                     const inShowcase = state.showcaseIds.includes(id);
-                    const thumb = m.posterUrl
-                        ? `<img src="${m.posterUrl}" alt="${m.title}" class="w-11 h-14 rounded-lg object-cover shrink-0" onerror="this.style.display='none'">`
-                        : `<div class="w-11 h-14 rounded-lg bg-gradient-to-b ${m.gradient} border border-white/10 flex items-center justify-center shrink-0"><i data-lucide="${m.icon || 'film'}" class="w-5 h-5 text-white/70"></i></div>`;
-                    return `
-                        <div class="flex items-center justify-between gap-3 bg-zinc-900/70 border border-white/10 rounded-xl p-2.5">
-                            <div class="flex items-center gap-3 min-w-0">
-                                ${thumb}
-                                <div class="min-w-0">
-                                    <div class="font-display font-bold text-xs text-white truncate">${m.title}</div>
-                                    <div class="text-[10px] text-zinc-400">${m.lang} • ${m.genre} • ${m.year}</div>
-                                </div>
-                            </div>
-                            <button onclick="toggleShowcase('${m.id}')" class="shrink-0 px-2.5 py-1.5 rounded-lg text-[10px] font-bold transition ${inShowcase ? 'bg-banger/20 text-banger border border-banger/40' : 'bg-white text-black hover:bg-zinc-200'}">
-                                ${inShowcase ? 'Pinned' : 'Pin Top 20'}
-                            </button>
+                    const thumb = m.posterUrl ? `<img src="${m.posterUrl}" alt="${m.title}" class="w-11 h-14 rounded-lg object-cover shrink-0">` : `<div class="w-11 h-14 rounded-lg bg-zinc-800 shrink-0"></div>`;
+                    return `<div class="flex items-center justify-between gap-2 bg-zinc-900/70 border border-white/10 rounded-xl p-2.5">
+                        <div class="flex items-center gap-3 min-w-0">${thumb}<div class="min-w-0"><div class="font-display font-bold text-xs text-white truncate">${m.title}</div><div class="text-[10px] text-zinc-400">${m.lang} • ${m.genre} • ${m.year}</div></div></div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button onclick="toggleShowcase('${m.id}')" class="px-2.5 py-1.5 rounded-lg text-[10px] font-bold transition ${inShowcase ? 'bg-banger/20 text-banger border border-banger/40' : 'bg-white text-black hover:bg-zinc-200'}">${inShowcase ? 'Pinned' : 'Pin Top 20'}</button>
+                            <button onclick="removeFromLibrary('${m.id}')" class="p-1.5 rounded-lg bg-white/5 border border-white/10 text-zinc-400 hover:bg-red-500/20 hover:text-red-400 transition"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
                         </div>
-                    `;
-                }).join('') : `<div class="text-center py-6 text-xs text-zinc-500">No movies found in Library.</div>`;
+                    </div>`;
+                }).join('') : `<div class="text-center py-6 text-xs text-zinc-500">Your Library is empty.</div>`;
             }
 
-            // 3. Watchlist List
             const watchList = document.getElementById('watchlist-list');
             if (watchList) {
                 watchList.innerHTML = state.watchlistIds.length ? state.watchlistIds.map(id => {
                     const m = getMovie(id);
-                    const thumb = m.posterUrl
-                        ? `<img src="${m.posterUrl}" alt="${m.title}" class="w-11 h-14 rounded-lg object-cover shrink-0" onerror="this.style.display='none'">`
-                        : `<div class="w-11 h-14 rounded-lg bg-gradient-to-b ${m.gradient} border border-white/10 flex items-center justify-center shrink-0"><i data-lucide="${m.icon || 'film'}" class="w-5 h-5 text-white/70"></i></div>`;
-                    return `
-                        <div class="flex items-center justify-between gap-3 bg-zinc-900/70 border border-white/10 rounded-xl p-2.5">
-                            <div class="flex items-center gap-3 min-w-0">
-                                ${thumb}
-                                <div class="min-w-0">
-                                    <div class="font-display font-bold text-xs text-white truncate">${m.title}</div>
-                                    <div class="text-[10px] text-zinc-400">${m.lang} • ${m.genre} • ${m.year}</div>
-                                </div>
-                            </div>
-                            <button onclick="moveWatchlistToLibrary('${m.id}')" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-emeraldMatch/15 border border-emeraldMatch/40 text-emeraldMatch text-[10px] font-bold hover:bg-emeraldMatch hover:text-black transition">
-                                Watched ✓
-                            </button>
+                    const thumb = m.posterUrl ? `<img src="${m.posterUrl}" alt="${m.title}" class="w-11 h-14 rounded-lg object-cover shrink-0">` : `<div class="w-11 h-14 rounded-lg bg-zinc-800 shrink-0"></div>`;
+                    return `<div class="flex items-center justify-between gap-2 bg-zinc-900/70 border border-white/10 rounded-xl p-2.5">
+                        <div class="flex items-center gap-3 min-w-0">${thumb}<div class="min-w-0"><div class="font-display font-bold text-xs text-white truncate">${m.title}</div><div class="text-[10px] text-zinc-400">${m.lang} • ${m.genre} • ${m.year}</div></div></div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button onclick="moveWatchlistToLibrary('${m.id}')" class="px-2.5 py-1.5 rounded-lg bg-emeraldMatch/15 border border-emeraldMatch/40 text-emeraldMatch text-[10px] font-bold hover:bg-emeraldMatch hover:text-black transition">Watched ✓</button>
+                            <button onclick="removeFromWatchlist('${m.id}')" class="p-1.5 rounded-lg bg-white/5 border border-white/10 text-zinc-400 hover:bg-red-500/20 hover:text-red-400 transition"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
                         </div>
-                    `;
-                }).join('') : `<div class="text-center py-6 text-xs text-zinc-500">Your Watchlist is empty. Tap the bookmark on any movie to save it here.</div>`;
+                    </div>`;
+                }).join('') : `<div class="text-center py-6 text-xs text-zinc-500">Your Watchlist is empty. Tap the bookmark on any poster to save it here.</div>`;
             }
-
             lucide.createIcons();
         }
 
@@ -715,16 +657,15 @@
             const m = getMovie(movieId);
             if (state.showcaseIds.includes(movieId)) {
                 state.showcaseIds = state.showcaseIds.filter(id => id !== movieId);
-                showToast(`Benched "${m.title}" from Showcase`, 'info');
+                persistState();
+                showToast(`Benched "${m.title}"`, 'info');
                 renderVault();
                 return;
             }
-            if (state.showcaseIds.length >= SHOWCASE_CAP) {
-                openSwapModal(movieId);
-                return;
-            }
+            if (state.showcaseIds.length >= SHOWCASE_CAP) { openSwapModal(movieId); return; }
             state.showcaseIds.unshift(movieId);
             state.pinnedDaysAgo[movieId] = 0;
+            persistState();
             showToast(`Pinned "${m.title}" to Showcase`, 'emerald');
             renderVault();
         }
@@ -732,20 +673,14 @@
         function switchTab(tab) {
             state.activeTab = tab;
             ['feed', 'vault', 'profiles'].forEach(t => {
-                const sec = document.getElementById(`tab-${t}`);
+                document.getElementById(`tab-${t}`)?.classList.toggle('hidden', t !== tab);
                 const nav = document.getElementById(`nav-${t}`);
-                if (sec) sec.classList.toggle('hidden', t !== tab);
                 if (nav) {
                     nav.classList.toggle('text-white', t === tab);
                     nav.classList.toggle('text-zinc-400', t !== tab);
                 }
             });
-            if (tab === 'vault') {
-                const dot = document.getElementById('nav-vault-dot');
-                if (dot) dot.classList.add('hidden');
-                if (typeof renderVault === 'function') renderVault();
-            }
-            if (tab === 'profiles' && typeof renderProfiles === 'function') renderProfiles();
+            if (tab === 'vault') { document.getElementById('nav-vault-dot')?.classList.add('hidden'); renderVault(); }
             if (tab === 'feed') renderFeed();
             lucide.createIcons();
         }
@@ -754,16 +689,14 @@
             if (!movieId) return;
             if (!state.watchlistIds.includes(movieId)) {
                 state.watchlistIds.unshift(movieId);
-                const m = getMovie(movieId);
-                const dot = document.getElementById('nav-vault-dot');
-                if (dot) dot.classList.remove('hidden');
-                updateHeaderCounts();
-                showToast(`Saved "${m.title}" to Watchlist`, 'info');
+                document.getElementById('nav-vault-dot')?.classList.remove('hidden');
+                showToast(`Saved "${getMovie(movieId).title}" to Watchlist`, 'info');
             } else {
                 state.watchlistIds = state.watchlistIds.filter(id => id !== movieId);
-                updateHeaderCounts();
                 showToast('Removed from Watchlist', 'info');
             }
+            persistState();
+            updateHeaderCounts();
             renderFeed();
         }
 
@@ -771,26 +704,23 @@
             const card = document.getElementById('active-swipe-card');
             if (!state.feedQueue.length) return;
             const movieId = state.feedQueue[0];
-            const movie = getMovie(movieId);
-
             if (card) {
                 if (action === 'pass') card.classList.add('swipe-left');
                 if (action === 'banger') card.classList.add('swipe-right');
                 if (action === 'unseen') card.classList.add('swipe-up');
             }
-
             setTimeout(() => {
                 state.feedQueue.shift();
-                if (action === 'pass') {
-                    state.passedIds.push(movieId);
-                } else if (action === 'banger') {
+                if (action === 'pass') state.passedIds.push(movieId);
+                else if (action === 'banger') {
                     if (!state.libraryIds.includes(movieId)) state.libraryIds.unshift(movieId);
                     state.watchlistIds = state.watchlistIds.filter(id => id !== movieId);
-                    const dot = document.getElementById('nav-vault-dot');
-                    if (dot) dot.classList.remove('hidden');
-                    showToast(`Added "${movie.title}" to Library`, 'emerald');
+                    document.getElementById('nav-vault-dot')?.classList.remove('hidden');
+                    showToast(`Added "${getMovie(movieId).title}" to Library`, 'emerald');
                 }
+                persistState();
                 updateHeaderCounts();
+                if (state.feedQueue.length < 3) fetchLiveTmdbMovies();
                 renderFeed();
             }, 220);
         }
@@ -798,154 +728,99 @@
         function renderFeed() {
             const container = document.getElementById('feed-deck-container');
             if (!container) return;
-
             if (!state.feedQueue.length) {
-                container.innerHTML = `
-                    <div class="w-full h-[calc(100vh-160px)] rounded-[28px] bg-[#111114] border border-white/10 flex flex-col items-center justify-center text-center p-6 space-y-4">
-                        <div class="w-12 h-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center">
-                            <i data-lucide="film" class="w-6 h-6 text-zinc-400"></i>
-                        </div>
-                        <div class="space-y-1">
-                            <h3 class="font-display font-bold text-lg text-white">You've cleared the deck</h3>
-                            <p class="text-xs text-zinc-400 max-w-[240px]">Paste your TMDB API key in Settings to stream thousands of live movie posters.</p>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <button onclick="openSettingsModal()" class="px-4 py-2 rounded-full bg-white text-black text-xs font-bold hover:bg-zinc-200 transition">
-                                Load Live Movies
-                            </button>
-                            <button onclick="refreshRandomDrop()" class="px-4 py-2 rounded-full bg-white/10 border border-white/15 text-white text-xs font-semibold hover:bg-white/20 transition">
-                                Replay Demo
-                            </button>
-                        </div>
+                container.innerHTML = `<div class="w-full h-[calc(100vh-160px)] rounded-[28px] bg-[#111114] border border-white/10 flex flex-col items-center justify-center text-center p-6 space-y-4">
+                    <div class="w-12 h-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center"><i data-lucide="film" class="w-6 h-6 text-zinc-400"></i></div>
+                    <div class="space-y-1">
+                        <h3 class="font-display font-bold text-lg text-white">No live movies loaded</h3>
+                        <p class="text-xs text-zinc-400 max-w-[250px]">Tap Settings to paste your TMDB key (or deploy <code class="text-white">/api/tmdb</code> on Vercel so friends don't need one).</p>
                     </div>
-                `;
+                    <div class="flex items-center gap-2">
+                        <button onclick="openSettingsModal()" class="px-4 py-2 rounded-full bg-white text-black text-xs font-bold hover:bg-zinc-200 transition">Add TMDB Key</button>
+                        <button onclick="fetchLiveTmdbMovies()" class="px-4 py-2 rounded-full bg-white/10 border border-white/15 text-white text-xs font-semibold hover:bg-white/20 transition">Retry Live Fetch</button>
+                    </div>
+                </div>`;
                 lucide.createIcons();
                 return;
             }
-
             const movie = getMovie(state.feedQueue[0]);
             const isSaved = state.watchlistIds.includes(movie.id);
-            const posterMarkup = movie.posterUrl
-                ? `<img src="${movie.posterUrl}" alt="${movie.title}" class="absolute inset-0 w-full h-full object-cover" onerror="this.style.display='none'">`
-                : `<div class="absolute inset-0 flex items-center justify-center opacity-20">
-                        <i data-lucide="${movie.icon || 'film'}" class="w-28 h-28 text-white"></i>
-                   </div>`;
-
-            container.innerHTML = `
-                <div id="active-swipe-card" class="swipe-card relative w-full h-[calc(100vh-150px)] rounded-[28px] overflow-hidden border border-white/10 bg-gradient-to-b ${movie.gradient} shadow-2xl flex flex-col justify-between">
-                    ${posterMarkup}
-                    <div class="absolute inset-0 bg-gradient-to-t from-black via-black/35 to-black/25 pointer-events-none"></div>
-
-                    <!-- Top Full-Width Glass Pill -->
-                    <div class="relative z-10 flex items-center justify-between px-4 py-2 rounded-full bg-black/45 backdrop-blur-md border border-white/15 mx-3 mt-12">
-                        <span class="text-[11px] font-bold uppercase tracking-wider text-white">${movie.lang} • ${movie.genre}</span>
-                        <span class="text-[11px] font-bold text-zinc-100">${movie.year}</span>
+            const posterMarkup = movie.posterUrl ? `<img src="${movie.posterUrl}" alt="${movie.title}" class="absolute inset-0 w-full h-full object-cover">` : '';
+            container.innerHTML = `<div id="active-swipe-card" class="swipe-card relative w-full h-[calc(100vh-150px)] rounded-[28px] overflow-hidden border border-white/10 bg-gradient-to-b ${movie.gradient} shadow-2xl flex flex-col justify-between">
+                ${posterMarkup}
+                <div class="absolute inset-0 bg-gradient-to-t from-black via-black/35 to-black/25 pointer-events-none"></div>
+                <div class="relative z-10 flex items-center justify-between px-4 py-2 rounded-full bg-black/45 backdrop-blur-md border border-white/15 mx-3 mt-12">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-white">${movie.lang} • ${movie.genre}</span>
+                    <span class="text-[11px] font-bold text-zinc-100">${movie.year}</span>
+                </div>
+                <button onclick="saveCurrentToWatchlist('${movie.id}')" class="absolute top-28 right-3 z-20 p-2.5 rounded-full backdrop-blur-md border transition active:scale-90 ${isSaved ? 'bg-white text-black border-white' : 'bg-black/45 text-white border-white/20 hover:bg-black/70'}">
+                    <i data-lucide="bookmark" class="w-4 h-4 ${isSaved ? 'fill-current' : ''}"></i>
+                </button>
+                <div class="relative z-10 px-4 pb-5 space-y-3">
+                    <div class="space-y-1">
+                        <h2 class="font-display font-extrabold text-[28px] leading-tight text-white drop-shadow">${movie.title}</h2>
+                        <p class="text-xs text-zinc-200/90 leading-relaxed line-clamp-2">${movie.hook}</p>
                     </div>
-
-                    <!-- Floating Watchlist Bookmark Button (Right Edge) -->
-                    <button onclick="saveCurrentToWatchlist('${movie.id}')" aria-label="Save to Watchlist"
-                        class="absolute top-28 right-3 z-20 p-2.5 rounded-full backdrop-blur-md border transition active:scale-90 ${isSaved ? 'bg-white text-black border-white' : 'bg-black/45 text-white border-white/20 hover:bg-black/70'}">
-                        <i data-lucide="bookmark" class="w-4 h-4 ${isSaved ? 'fill-current' : ''}"></i>
-                    </button>
-
-                    <!-- Bottom Overlay: Title, Hook & Corner Action Controls -->
-                    <div class="relative z-10 px-4 pb-5 space-y-3">
-                        <div class="space-y-1">
-                            <h2 class="font-display font-extrabold text-[28px] leading-tight text-white drop-shadow">${movie.title}</h2>
-                            <p class="text-xs text-zinc-200/90 leading-relaxed line-clamp-2">${movie.hook}</p>
-                        </div>
-                        <div class="flex items-center justify-between pt-1">
-                            <button onclick="handleFeedAction('pass')" aria-label="Pass"
-                                class="w-12 h-12 rounded-full bg-black/50 backdrop-blur-md border border-white/20 flex items-center justify-center text-white hover:bg-red-500/80 active:scale-90 transition shadow-lg">
-                                <i data-lucide="x" class="w-6 h-6"></i>
-                            </button>
-                            <button onclick="handleFeedAction('unseen')" class="px-3.5 py-1.5 rounded-full bg-black/40 backdrop-blur-md border border-white/15 text-[10px] font-bold uppercase tracking-wider text-zinc-200 hover:bg-white/15 active:scale-95 transition">
-                                Skip
-                            </button>
-                            <button onclick="handleFeedAction('banger')" aria-label="Banger"
-                                class="w-12 h-12 rounded-full bg-black/50 backdrop-blur-md border border-white/20 flex items-center justify-center text-banger hover:bg-banger hover:text-white active:scale-90 transition shadow-lg">
-                                <i data-lucide="heart" class="w-6 h-6"></i>
-                            </button>
-                        </div>
+                    <div class="flex items-center justify-between pt-1">
+                        <button onclick="handleFeedAction('pass')" class="w-12 h-12 rounded-full bg-black/50 backdrop-blur-md border border-white/20 flex items-center justify-center text-white hover:bg-red-500/80 active:scale-90 transition shadow-lg"><i data-lucide="x" class="w-6 h-6"></i></button>
+                        <button onclick="handleFeedAction('unseen')" class="px-3.5 py-1.5 rounded-full bg-black/40 backdrop-blur-md border border-white/15 text-[10px] font-bold uppercase tracking-wider text-zinc-200 hover:bg-white/15 active:scale-95 transition">Skip</button>
+                        <button onclick="handleFeedAction('banger')" class="w-12 h-12 rounded-full bg-black/50 backdrop-blur-md border border-white/20 flex items-center justify-center text-banger hover:bg-banger hover:text-white active:scale-90 transition shadow-lg"><i data-lucide="heart" class="w-6 h-6"></i></button>
                     </div>
                 </div>
-            `;
+            </div>`;
             lucide.createIcons();
-        }
-
-        function init() {
-            renderFilters();
-            buildFeedQueue();
-            updateHeaderCounts();
-            renderFeed();
-            lucide.createIcons();
-            if (!localStorage.getItem('krate_onboarded')) {
-                setTimeout(openOnboarding, 250);
-            }
         }
 
         function setFeedFilter(type, value) {
             if (type === 'lang') state.selectedLang = value;
             if (type === 'genre') state.selectedGenre = value;
             renderFilters();
-            if (localStorage.getItem('krate_tmdb_key')) {
-                fetchLiveTmdbMovies();
-            } else {
-                buildFeedQueue();
-                renderFeed();
-            }
+            fetchLiveTmdbMovies();
         }
 
-        // ============================================================
-        // LIVE TMDB SETTINGS & FETCHER
-        // ============================================================
         function openSettingsModal() {
             const input = document.getElementById('tmdb-key-input');
             if (input) input.value = localStorage.getItem('krate_tmdb_key') || '';
             document.getElementById('settings-modal').classList.remove('hidden');
         }
-
-        function closeSettingsModal() {
-            document.getElementById('settings-modal').classList.add('hidden');
-        }
-
+        function closeSettingsModal() { document.getElementById('settings-modal').classList.add('hidden'); }
         function saveTmdbKey() {
             const val = (document.getElementById('tmdb-key-input')?.value || '').trim();
-            if (!val) {
-                showToast('Paste a valid TMDB API key first', 'info');
-                return;
-            }
+            if (!val) { showToast('Paste a valid TMDB API key first', 'info'); return; }
             localStorage.setItem('krate_tmdb_key', val);
             closeSettingsModal();
             fetchLiveTmdbMovies();
         }
-
         function clearTmdbKey() {
             localStorage.removeItem('krate_tmdb_key');
             closeSettingsModal();
-            buildFeedQueue();
             renderFeed();
-            showToast('Switched back to demo movies', 'info');
+            showToast('TMDB key cleared', 'info');
         }
 
         async function fetchLiveTmdbMovies() {
             const key = localStorage.getItem('krate_tmdb_key');
-            if (!key) return;
+            const page = Math.floor(Math.random() * 5) + 1;
+            const params = new URLSearchParams({ sort_by: 'popularity.desc', 'vote_count.gte': '150', page: String(page) });
+            if (state.selectedLang !== 'All' && TMDB_LANG_CODES[state.selectedLang]) params.set('with_original_language', TMDB_LANG_CODES[state.selectedLang]);
+            if (state.selectedGenre !== 'All' && TMDB_GENRE_IDS[state.selectedGenre]) params.set('with_genres', String(TMDB_GENRE_IDS[state.selectedGenre]));
+
             try {
-                const page = Math.floor(Math.random() * 5) + 1;
-                let url = `https://api.themoviedb.org/3/discover/movie?api_key=${encodeURIComponent(key)}&sort_by=popularity.desc&vote_count.gte=150&page=${page}`;
-                if (state.selectedLang !== 'All' && TMDB_LANG_CODES[state.selectedLang]) {
-                    url += `&with_original_language=${TMDB_LANG_CODES[state.selectedLang]}`;
+                // 1) Try Vercel serverless proxy first (keeps your key hidden from friends!)
+                let res;
+                if (location.protocol.startsWith('http')) {
+                    try { res = await fetch(`/api/tmdb?${params.toString()}`); } catch (_) {}
                 }
-                if (state.selectedGenre !== 'All' && TMDB_GENRE_IDS[state.selectedGenre]) {
-                    url += `&with_genres=${TMDB_GENRE_IDS[state.selectedGenre]}`;
+                // 2) Fallback to browser's own TMDB key
+                if (!res || !res.ok) {
+                    if (!key) return;
+                    params.set('api_key', key);
+                    res = await fetch(`https://api.themoviedb.org/3/discover/movie?${params.toString()}`);
                 }
-                const res = await fetch(url);
                 if (!res.ok) throw new Error('TMDB request failed');
                 const data = await res.json();
                 const results = (data.results || []).filter(m => m.poster_path);
 
-                let added = 0;
                 results.forEach(item => {
                     const id = `tmdb_${item.id}`;
                     if (!MOVIES.some(m => m.id === id)) {
@@ -953,342 +828,88 @@
                             id,
                             title: item.title || 'Untitled',
                             year: (item.release_date || '').slice(0, 4) || '—',
-                            runtime: '—',
-                            lang: TMDB_CODE_TO_LANG[item.original_language] || item.original_language?.toUpperCase() || 'Other',
+                            lang: TMDB_CODE_TO_LANG[item.original_language] || (item.original_language || 'Other').toUpperCase(),
                             genre: TMDB_ID_TO_GENRE[(item.genre_ids || [])[0]] || 'Drama',
                             hook: item.overview || 'A popular pick from TMDB.',
                             posterUrl: `${TMDB_IMG_BASE}${item.poster_path}`,
                             gradient: 'from-zinc-800 via-zinc-900 to-black',
-                            accent: '#FF3B5C',
                             icon: 'film'
                         });
-                        added++;
                     }
                 });
+                persistState();
                 buildFeedQueue();
                 renderFeed();
-                showToast(`Loaded ${results.length} live posters from TMDB!`, 'emerald');
             } catch (err) {
                 console.error(err);
-                showToast('Could not reach TMDB — check your API key', 'banger');
+                showToast('Could not fetch live movies — check API key or /api/tmdb', 'banger');
             }
         }
 
-        // ============================================================
-        // 6B. 3-WAY FACE-OFF SWAP LOGIC
-        // ============================================================
         function getSortedShowcaseCandidates(incomingId) {
             const incoming = getMovie(incomingId);
             return [...state.showcaseIds].sort((a, b) => {
                 const ma = getMovie(a), mb = getMovie(b);
-                const scoreA = (ma.genre === incoming.genre ? 2 : 0) + (ma.lang === incoming.lang ? 1 : 0);
-                const scoreB = (mb.genre === incoming.genre ? 2 : 0) + (mb.lang === incoming.lang ? 1 : 0);
-                if (scoreB !== scoreA) return scoreB - scoreA;
-                return (state.pinnedDaysAgo[b] || 0) - (state.pinnedDaysAgo[a] || 0);
+                const sA = (ma.genre === incoming.genre ? 2 : 0) + (ma.lang === incoming.lang ? 1 : 0);
+                const sB = (mb.genre === incoming.genre ? 2 : 0) + (mb.lang === incoming.lang ? 1 : 0);
+                return sB - sA;
             });
         }
-
         function openSwapModal(incomingId) {
             state.pendingSwapMovieId = incomingId;
             state.faceoffOffset = 0;
-            pickFaceoffPair();
+            const sorted = getSortedShowcaseCandidates(incomingId);
+            state.faceoffPairIds = [sorted[0], sorted[1]];
             document.getElementById('swap-modal').classList.remove('hidden');
             renderFaceoffModal();
         }
-
-        function pickFaceoffPair() {
-            const sorted = getSortedShowcaseCandidates(state.pendingSwapMovieId);
-            const start = state.faceoffOffset % sorted.length;
-            const first = sorted[start];
-            const second = sorted[(start + 1) % sorted.length];
-            state.faceoffPairIds = [first, second];
-        }
-
         function shuffleFaceoffPair() {
-            state.faceoffOffset += 2;
-            pickFaceoffPair();
+            const sorted = getSortedShowcaseCandidates(state.pendingSwapMovieId);
+            state.faceoffOffset = (state.faceoffOffset + 2) % sorted.length;
+            state.faceoffPairIds = [sorted[state.faceoffOffset], sorted[(state.faceoffOffset + 1) % sorted.length]];
             renderFaceoffModal();
         }
-
         function renderFaceoffModal() {
             const incoming = getMovie(state.pendingSwapMovieId);
             const c1 = getMovie(state.faceoffPairIds[0]);
             const c2 = getMovie(state.faceoffPairIds[1]);
-
-            const reasonEl = document.getElementById('swap-match-reason');
-            if (c1.genre === incoming.genre || c2.genre === incoming.genre) {
-                reasonEl.textContent = `Matched ${incoming.genre}`;
-            } else if (c1.lang === incoming.lang || c2.lang === incoming.lang) {
-                reasonEl.textContent = `Matched ${incoming.lang}`;
-            } else {
-                reasonEl.textContent = 'Oldest pinned first';
-            }
-
-            const renderFaceoffCard = (m, isContender) => `
-                <button onclick="resolveFaceoff('${m.id}', ${isContender})"
-                    class="group relative aspect-[2/3] rounded-2xl bg-gradient-to-b ${m.gradient} border-2 ${isContender ? 'border-emeraldMatch/70' : 'border-white/15'} hover:border-red-500 p-2 flex flex-col justify-between text-left overflow-hidden active:scale-95 transition">
-                    ${m.posterUrl ? `<img src="${m.posterUrl}" alt="${m.title}" class="absolute inset-0 w-full h-full object-cover opacity-80" onerror="this.style.display='none'">` : ''}
-                    <div class="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-black/20 pointer-events-none"></div>
-                    <!-- Top Compact Glass Pill -->
-                    <div class="relative z-10 flex items-center justify-between gap-1">
-                        <span class="text-[8px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-black/60 text-white">${isContender ? 'New' : 'Pinned'}</span>
-                        <span class="text-[8px] font-bold text-zinc-200 bg-black/60 px-1.5 py-0.5 rounded">${m.year}</span>
-                    </div>
-                    <div class="relative z-10 flex items-center justify-center my-1">
-                        ${m.posterUrl ? '' : `<i data-lucide="${m.icon || 'film'}" class="w-7 h-7 text-white/90 group-hover:scale-110 transition"></i>`}
-                    </div>
-                    <div class="relative z-10 w-full">
-                        <div class="font-display font-bold text-[11px] text-white leading-tight line-clamp-2">${m.title}</div>
-                        <div class="text-[9px] text-zinc-300 mt-0.5 truncate">${m.lang} • ${m.genre}</div>
-                        <div class="mt-1.5 text-[9px] font-bold text-center py-0.5 rounded bg-black/60 text-zinc-300 group-hover:bg-red-600 group-hover:text-white transition">
-                            ${isContender ? 'Keep Current' : 'Tap to Drop'}
-                        </div>
-                    </div>
-                </button>
-            `;
-
-            document.getElementById('faceoff-grid').innerHTML =
-                renderFaceoffCard(incoming, true) +
-                renderFaceoffCard(c1, false) +
-                renderFaceoffCard(c2, false);
-            lucide.createIcons();
+            const card = (m, isNew) => `<button onclick="resolveFaceoff('${m.id}', ${isNew})" class="relative aspect-[2/3] rounded-2xl overflow-hidden border-2 ${isNew ? 'border-emeraldMatch/70' : 'border-white/15'} p-2 flex flex-col justify-end text-left bg-zinc-900">
+                ${m.posterUrl ? `<img src="${m.posterUrl}" class="absolute inset-0 w-full h-full object-cover opacity-80">` : ''}
+                <div class="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent"></div>
+                <div class="relative z-10"><div class="font-display font-bold text-[10px] text-white line-clamp-2">${m.title}</div><div class="text-[9px] text-zinc-300">${isNew ? 'Keep Current' : 'Tap to Drop'}</div></div>
+            </button>`;
+            document.getElementById('faceoff-grid').innerHTML = card(incoming, true) + card(c1, false) + card(c2, false);
         }
-
-        function resolveFaceoff(droppedId, isContender) {
-            const incomingId = state.pendingSwapMovieId;
-            if (isContender) {
-                closeSwapModal();
-                showToast(`Kept current podium untouched`, 'info');
-                return;
+        function resolveFaceoff(droppedId, isNew) {
+            if (!isNew) {
+                const idx = state.showcaseIds.indexOf(droppedId);
+                if (idx !== -1) state.showcaseIds[idx] = state.pendingSwapMovieId;
+                persistState();
             }
-            const idx = state.showcaseIds.indexOf(droppedId);
-            if (idx !== -1) {
-                state.showcaseIds[idx] = incomingId;
-                state.pinnedDaysAgo[incomingId] = 0;
-            }
-            const outMovie = getMovie(droppedId);
-            const inMovie = getMovie(incomingId);
             closeSwapModal();
-            showToast(`Dropped "${outMovie.title}" → Pinned "${inMovie.title}"!`, 'emerald');
             renderVault();
         }
+        function closeSwapModal() { state.pendingSwapMovieId = null; document.getElementById('swap-modal').classList.add('hidden'); }
 
-        function closeSwapModal() {
-            state.pendingSwapMovieId = null;
-            document.getElementById('swap-modal').classList.add('hidden');
-        }
-
-        // ============================================================
-        // 6C. SHARE TO INSTAGRAM STORY MODAL
-        // ============================================================
         function openShareModal() {
             const isOverall = state.showcaseLang === 'All' && state.showcaseGenre === 'All';
-            const label = isOverall
-                ? 'MY OVERALL TOP 20'
-                : `${state.showcaseLang === 'All' ? 'ALL' : state.showcaseLang.toUpperCase()} • ${state.showcaseGenre === 'All' ? 'ALL' : state.showcaseGenre.toUpperCase()} TOP 10`;
-
-            const list = (isOverall
-                ? state.showcaseIds
-                : state.libraryIds.filter(id => {
-                    const m = getMovie(id);
-                    if (state.showcaseLang !== 'All' && m.lang !== state.showcaseLang) return false;
-                    if (state.showcaseGenre !== 'All' && m.genre !== state.showcaseGenre) return false;
-                    return true;
-                })
-            ).slice(0, 10);
-
+            const list = (isOverall ? state.showcaseIds : getDedicatedList(state.showcaseLang, state.showcaseGenre)).slice(0, 10);
             document.getElementById('share-card-preview').innerHTML = `
-                <div class="flex items-center justify-between">
-                    <span class="font-display font-extrabold text-sm tracking-tight text-white">KRATE</span>
-                    <span class="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-banger/20 text-banger">No Comments</span>
-                </div>
-                <div>
-                    <div class="text-[10px] font-bold uppercase tracking-widest text-zinc-400">${label}</div>
-                    <div class="text-xs text-white font-semibold mt-0.5">@you • Only certified bangers</div>
-                </div>
-                <div class="space-y-1.5 pt-1">
-                    ${list.length ? list.map((id, i) => {
-                        const m = getMovie(id);
-                        return `<div class="flex items-center justify-between text-xs bg-white/5 border border-white/10 rounded-lg px-2.5 py-1.5">
-                            <span class="text-white font-semibold truncate"><span class="text-banger mr-1.5">#${i + 1}</span>${m.title}</span>
-                            <span class="text-[10px] text-zinc-400 shrink-0 ml-2">${m.lang}</span>
-                        </div>`;
-                    }).join('') : `<div class="text-xs text-zinc-400 py-3 text-center">No movies in this list yet.</div>`}
-                </div>
-            `;
+                <div class="flex items-center justify-between"><span class="font-display font-extrabold text-sm text-white">KRATE</span><span class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-banger/20 text-banger">No Comments</span></div>
+                <div class="space-y-1.5 pt-1">${list.length ? list.map((id, i) => `<div class="flex items-center justify-between text-xs bg-white/5 rounded-lg px-2.5 py-1.5"><span class="text-white font-semibold truncate"><span class="text-banger mr-1.5">#${i + 1}</span>${getMovie(id).title}</span><span class="text-[10px] text-zinc-400">${getMovie(id).lang}</span></div>`).join('') : '<div class="text-xs text-zinc-400 py-3 text-center">No movies yet.</div>'}</div>`;
             document.getElementById('share-modal').classList.remove('hidden');
-            lucide.createIcons();
         }
+        function closeShareModal() { document.getElementById('share-modal').classList.add('hidden'); }
+        function copyShareLink() { navigator.clipboard?.writeText(location.href); showToast('Link copied!', 'emerald'); }
 
-        function closeShareModal() {
-            document.getElementById('share-modal').classList.add('hidden');
-        }
-
-        function copyShareLink() {
-            const temp = document.createElement('textarea');
-            temp.value = 'https://krate.app/@you';
-            document.body.appendChild(temp);
-            temp.select();
-            document.execCommand('copy');
-            document.body.removeChild(temp);
-            showToast('Profile link copied for Instagram!', 'emerald');
-        }
-
-        function confirmSwap(outgoingId) {
-            const incomingId = state.pendingSwapMovieId;
-            if (!incomingId) return;
-
-            const idx = state.showcaseIds.indexOf(outgoingId);
-            if (idx !== -1) {
-                state.showcaseIds[idx] = incomingId;
-            }
-            const outMovie = getMovie(outgoingId);
-            const inMovie = getMovie(incomingId);
-
-            closeSwapModal();
-            showToast(`Swapped "${outMovie.title}" → "${inMovie.title}"`, 'banger');
-            renderVault();
-        }
-
-        // ============================================================
-        // 7. RENDER: PROFILES (TASTE MATCHING & LIST SWIPING)
-        // ============================================================
-        function calculateMatchPct(profile) {
-            if (!state.libraryIds.length) return 45;
-            const userSet = new Set(state.libraryIds);
-            const overlap = profile.topMovies.filter(id => userSet.has(id)).length;
-            // Friendly match scaling so overlap immediately feels rewarding in demo
-            const pct = Math.min(99, Math.round(35 + (overlap / profile.topMovies.length) * 64));
-            return pct;
-        }
-
-        function renderProfiles() {
-            const container = document.getElementById('profile-card-container');
-            const counter = document.getElementById('profile-counter');
-            const profile = MOCK_PROFILES[state.currentProfileIndex];
-
-            counter.textContent = `${state.currentProfileIndex + 1} / ${MOCK_PROFILES.length}`;
-            const matchPct = calculateMatchPct(profile);
-            const isFollowed = state.followedProfiles.includes(profile.id);
-            const friendWatch = profile.watchlist || [];
-            const sharedWatchlist = friendWatch.filter(id => state.watchlistIds.includes(id));
-
-            container.innerHTML = `
-                <div class="bg-cardDark border border-cardBorder rounded-3xl p-4 flex flex-col gap-4 shadow-xl">
-                    <!-- Profile Header -->
-                    <div class="flex items-start justify-between gap-3">
-                        <div class="flex items-center gap-3 min-w-0">
-                            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br ${profile.avatarColor} flex items-center justify-center font-display font-extrabold text-lg text-white shrink-0 shadow-lg">
-                                ${profile.handle[1].toUpperCase()}
-                            </div>
-                            <div class="min-w-0">
-                                <div class="flex items-center gap-2">
-                                    <h3 class="font-display font-bold text-base text-white truncate">${profile.handle}</h3>
-                                    ${isFollowed ? `<span class="text-[10px] font-bold text-emeraldMatch bg-emeraldMatch/15 px-2 py-0.5 rounded-full">Matched</span>` : ''}
-                                </div>
-                                <div class="text-xs font-semibold text-banger truncate">${profile.vibe}</div>
-                            </div>
-                        </div>
-                        <div class="shrink-0 bg-emeraldMatch/15 border border-emeraldMatch/40 px-2.5 py-1 rounded-xl text-center animate-soft-pulse">
-                            <div class="font-display font-extrabold text-sm text-emeraldMatch leading-none">${matchPct}%</div>
-                            <div class="text-[9px] font-bold text-emeraldMatch/80 uppercase tracking-wider mt-0.5">Match</div>
-                        </div>
-                    </div>
-
-                    <p class="text-xs text-zinc-300 leading-relaxed">"${profile.bio}"</p>
-
-                    <!-- Shared Watchlist Overlap (Social Friday Night Sync) -->
-                    <div class="rounded-2xl bg-white/[0.03] border border-white/10 p-3 space-y-2.5">
-                        <div class="flex items-center justify-between">
-                            <div class="text-[10px] font-bold uppercase tracking-wider text-emeraldMatch">Shared Watchlist (${sharedWatchlist.length})</div>
-                            <span class="text-[10px] text-zinc-400">Both saved to watch</span>
-                        </div>
-                        ${sharedWatchlist.length ? `
-                            <div class="space-y-2">
-                                ${sharedWatchlist.map(id => {
-                                    const m = getMovie(id);
-                                    return `
-                                        <div class="flex items-center justify-between gap-2 bg-black/40 border border-white/10 rounded-xl px-2.5 py-2">
-                                            <div class="min-w-0">
-                                                <div class="font-display font-bold text-xs text-white truncate">${m.title}</div>
-                                                <div class="text-[10px] text-zinc-400">${m.lang} • ${m.genre} • ${m.year}</div>
-                                            </div>
-                                            <button onclick="sendMoviePick('${profile.handle}', '${m.id}')" class="shrink-0 px-2.5 py-1 rounded-lg bg-emeraldMatch text-[#09090b] text-[10px] font-bold hover:brightness-110 active:scale-95 transition">
-                                                Send Pick
-                                            </button>
-                                        </div>
-                                    `;
-                                }).join('')}
-                            </div>
-                        ` : `
-                            <div class="text-[11px] text-zinc-500">No watchlist overlap yet — save a movie from their showcase to plan a watch.</div>
-                        `}
-                    </div>
-
-                    <!-- Their Public Top List Grid -->
-                    <div>
-                        <div class="text-[11px] font-bold uppercase tracking-wider text-zinc-500 mb-2">Their Public Showcase (Snag or Watchlist)</div>
-                        <div class="grid grid-cols-2 gap-2.5">
-                            ${profile.topMovies.map(id => {
-                                const m = getMovie(id);
-                                const saved = state.libraryIds.includes(id);
-                                const inWatchlist = state.watchlistIds.includes(id);
-                                return `
-                                    <div class="rounded-2xl bg-gradient-to-b ${m.gradient} border border-white/15 p-2.5 flex flex-col justify-between min-h-[108px]">
-                                        <div class="flex items-center justify-between gap-1">
-                                            <span class="text-[9px] font-bold text-zinc-200/85 bg-black/50 px-1.5 py-0.5 rounded">${m.lang}</span>
-                                            <div class="flex items-center gap-1">
-                                                ${!saved ? `
-                                                    <button onclick="watchlistFromProfile('${m.id}')" title="Haven't Seen -> Watchlist" class="p-1 rounded-full transition ${inWatchlist ? 'bg-sky-500/25 text-sky-400' : 'bg-black/60 text-zinc-300 hover:bg-sky-500 hover:text-white'}">
-                                                        <i data-lucide="eye-off" class="w-3 h-3"></i>
-                                                    </button>
-                                                ` : ''}
-                                                <button onclick="saveFromProfile('${m.id}')" class="px-2 py-0.5 rounded-full text-[9px] font-bold transition ${
-                                                    saved
-                                                    ? 'bg-emeraldMatch/20 text-emeraldMatch border border-emeraldMatch/30 cursor-default'
-                                                    : 'bg-black/60 text-white hover:bg-emeraldMatch hover:text-[#09090b] border border-white/15'
-                                                }">
-                                                    ${saved ? '✓ Library' : '+ Snag'}
-                                                </button>
-                                            </div>
-                                        </div>
-                                        <div class="mt-3">
-                                            <div class="font-display font-bold text-xs text-white truncate">${m.title}</div>
-                                            <div class="text-[10px] text-zinc-300/80">${m.genre} • ${m.year}</div>
-                                        </div>
-                                    </div>
-                                `;
-                            }).join('')}
-                        </div>
-                    </div>
-                </div>
-            `;
-            lucide.createIcons();
-        }
-
-        function watchlistFromProfile(movieId) {
-            if (state.watchlistIds.includes(movieId)) return;
-            state.watchlistIds.unshift(movieId);
-            const m = getMovie(movieId);
-            document.getElementById('nav-vault-dot').classList.remove('hidden');
-            showToast(`Added "${m.title}" to Watchlist`, 'info');
-            renderProfiles();
-        }
-
-        function saveFromProfile(movieId) {
-            if (state.libraryIds.includes(movieId)) return;
-            state.libraryIds.unshift(movieId);
-            state.watchlistIds = state.watchlistIds.filter(id => id !== movieId);
-            const m = getMovie(movieId);
-            document.getElementById('nav-vault-dot').classList.remove('hidden');
-            showToast(`Snagged "${m.title}" to Private Library`, 'emerald');
-            renderProfiles();
-        }
-
-        // Boot app
         window.onload = function () {
-            init();
-            if (localStorage.getItem('krate_tmdb_key')) fetchLiveTmdbMovies();
+            renderFilters();
+            buildFeedQueue();
+            updateHeaderCounts();
+            renderFeed();
+            lucide.createIcons();
+            fetchLiveTmdbMovies();
+            if (!localStorage.getItem('krate_onboarded')) setTimeout(openOnboarding, 250);
         };
     </script>
 </body>
