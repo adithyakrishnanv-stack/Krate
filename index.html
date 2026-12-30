@@ -112,222 +112,141 @@
 
         <!-- Main Content Area -->
         <main class="flex-1 flex flex-col pb-20">
+            <!-- Toast Container -->
+            <div id="toast-container" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2 pointer-events-none"></div>
 
-            <!-- ========================================== -->
-            <!-- TAB 1: DISCOVER FEED (3-WAY SWIPE DECK)    -->
-            <!-- ========================================== -->
-            <section id="tab-feed" class="flex-1 flex flex-col relative">
-                <!-- Single Compact Filter Dropdown Button (floating over poster) -->
-                <div class="absolute top-3 left-3 z-20">
-                    <button onclick="toggleFilterPopover()" id="filter-toggle-btn"
-                        class="apple-glass rounded-full px-3 py-1.5 text-[11px] font-semibold text-white flex items-center gap-1.5 hover:bg-white/15 active:scale-95 transition shadow-lg">
-                        <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
-                        <span id="filter-btn-label">All</span>
-                        <i data-lucide="chevron-down" class="w-3 h-3 opacity-70"></i>
+            <!-- FEED / DISCOVER TAB -->
+            <section id="tab-feed" class="relative flex-1 flex flex-col px-3 pt-2 pb-2">
+                <!-- Floating Compact Filter Button -->
+                <div class="absolute top-4 left-5 z-20">
+                    <button onclick="toggleFilterPopover()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full apple-glass text-[11px] font-semibold text-white shadow-lg">
+                        <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-zinc-300"></i>
+                        <span id="filter-btn-label">Filters</span>
                     </button>
-
-                    <!-- Translucent Dropdown Popover (hidden by default) -->
-                    <div id="filter-popover" class="hidden absolute top-10 left-0 w-56 apple-glass rounded-2xl p-3 space-y-2.5 shadow-2xl border border-white/15">
+                    <div id="filter-popover" class="hidden mt-2 w-52 apple-glass rounded-2xl p-3 shadow-2xl space-y-2.5">
                         <div class="space-y-1">
                             <label class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Language</label>
-                            <select id="feed-lang-select" onchange="setFeedFilter('lang', this.value)"
-                                class="w-full bg-black/50 border border-white/15 rounded-xl px-2.5 py-2 text-xs font-medium text-white focus:outline-none">
-                            </select>
+                            <select id="feed-lang-select" onchange="setFeedFilter('lang', this.value)" class="w-full bg-black/60 border border-white/10 rounded-xl px-2.5 py-1.5 text-xs text-white focus:outline-none"></select>
                         </div>
                         <div class="space-y-1">
                             <label class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Genre</label>
-                            <select id="feed-genre-select" onchange="setFeedFilter('genre', this.value)"
-                                class="w-full bg-black/50 border border-white/15 rounded-xl px-2.5 py-2 text-xs font-medium text-white focus:outline-none">
-                            </select>
+                            <select id="feed-genre-select" onchange="setFeedFilter('genre', this.value)" class="w-full bg-black/60 border border-white/10 rounded-xl px-2.5 py-1.5 text-xs text-white focus:outline-none"></select>
                         </div>
-                        <button onclick="toggleFilterPopover()" class="w-full py-1.5 rounded-xl bg-white text-black text-[11px] font-bold hover:bg-zinc-200 transition">
-                            Done
-                        </button>
                     </div>
                 </div>
-
-                <!-- Full-Bleed Card Deck Area (Poster-First) -->
-                <div class="flex-1 flex flex-col items-stretch justify-center px-1.5 pt-1 pb-2 relative min-h-[calc(100vh-140px)]" id="feed-deck-container">
-                    <!-- Full-screen Poster Cards injected via JS -->
-                </div>
+                <div id="feed-deck-container" class="w-full flex-1 flex flex-col"></div>
             </section>
 
-            <!-- ========================================== -->
-            <!-- TAB 2: MY VAULT (SHOWCASE / LIB / WATCH)   -->
-            <!-- ========================================== -->
+            <!-- MY VAULT TAB -->
             <section id="tab-vault" class="hidden flex-1 flex-col px-4 py-4 space-y-4">
-                <div class="flex items-center justify-between">
+                <div class="rounded-2xl bg-white/[0.04] border border-white/[0.08] p-4 flex items-center justify-between">
                     <div>
-                        <h2 class="font-display font-bold text-lg text-white leading-tight">My Vault</h2>
-                        <p class="text-[11px] text-zinc-400">Public Top 20 • Private Library • Watchlist</p>
+                        <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Public Showcase</div>
+                        <div id="showcase-scope-label" class="font-display font-bold text-sm text-white mt-0.5">Overall Top 20</div>
                     </div>
-                    <button onclick="openShareModal()" class="px-3.5 py-2 rounded-xl bg-white text-black text-xs font-bold hover:bg-zinc-200 active:scale-95 transition flex items-center gap-1.5">
+                    <button onclick="openShareModal()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white text-black text-xs font-bold hover:bg-zinc-200 transition">
                         <i data-lucide="share" class="w-3.5 h-3.5"></i>
                         Share
                     </button>
                 </div>
-                <div id="vault-cap-bar" class="hidden"></div>
 
-                <!-- Sub-Tab Switcher -->
-                <div class="grid grid-cols-3 border-b border-zinc-800">
-                    <button onclick="switchVaultSubTab('showcase')" id="vsub-showcase" class="pb-2.5 text-xs font-bold transition border-b-2 border-white text-white">
-                        Showcase <span id="vsub-showcase-count" class="opacity-60">(6)</span>
-                    </button>
-                    <button onclick="switchVaultSubTab('library')" id="vsub-library" class="pb-2.5 text-xs font-bold transition border-b-2 border-transparent text-zinc-500 hover:text-zinc-300">
-                        Library <span id="vsub-library-count" class="opacity-60">(4)</span>
-                    </button>
-                    <button onclick="switchVaultSubTab('watchlist')" id="vsub-watchlist" class="pb-2.5 text-xs font-bold transition border-b-2 border-transparent text-zinc-500 hover:text-zinc-300">
-                        Watchlist <span id="vsub-watchlist-count" class="opacity-60">(2)</span>
-                    </button>
+                <!-- Sub-tabs -->
+                <div class="grid grid-cols-3 border-b border-white/10 text-xs font-semibold">
+                    <button id="vsub-showcase" onclick="switchVaultSubTab('showcase')" class="py-2.5 border-b-2 border-white text-white transition">Showcase <span id="vsub-showcase-count" class="text-zinc-400"></span></button>
+                    <button id="vsub-library" onclick="switchVaultSubTab('library')" class="py-2.5 border-b-2 border-transparent text-zinc-500 transition">Library <span id="vsub-library-count"></span></button>
+                    <button id="vsub-watchlist" onclick="switchVaultSubTab('watchlist')" class="py-2.5 border-b-2 border-transparent text-zinc-500 transition">Watchlist <span id="vsub-watchlist-count"></span></button>
                 </div>
 
-                <!-- Sub-Tab 1: Public Showcase -->
-                <div id="vault-panel-showcase" class="space-y-4">
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="text-[11px] font-semibold text-zinc-400">View: <strong id="showcase-scope-label" class="text-white">Overall Top 20</strong></span>
-                        <button onclick="state.showcaseLang='All';state.showcaseGenre='All';renderVault()" class="text-[11px] font-semibold text-zinc-400 hover:text-white underline underline-offset-2">Reset</button>
+                <!-- Showcase Panel -->
+                <div id="vault-panel-showcase" class="space-y-3">
+                    <div id="showcase-lang-pills" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
+                    <div id="showcase-genre-pills" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <select id="showcase-lang-select" onchange="setShowcaseFilter(this.value, state.showcaseGenre)" class="bg-zinc-900 border border-white/10 rounded-xl px-2.5 py-2 text-xs text-white"></select>
+                        <select id="showcase-genre-select" onchange="setShowcaseFilter(state.showcaseLang, this.value)" class="bg-zinc-900 border border-white/10 rounded-xl px-2.5 py-2 text-xs text-white"></select>
                     </div>
-                    <div class="grid grid-cols-2 gap-2.5">
-                        <select id="showcase-lang-select" onchange="state.showcaseLang=this.value;renderVault()" class="bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-zinc-200 focus:outline-none"></select>
-                        <select id="showcase-genre-select" onchange="state.showcaseGenre=this.value;renderVault()" class="bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-zinc-200 focus:outline-none"></select>
-                    </div>
-                    <div id="showcase-grid" class="grid grid-cols-2 gap-3"></div>
+                    <div id="showcase-grid" class="grid grid-cols-2 gap-2.5"></div>
                 </div>
 
-                <!-- Sub-Tab 2: Private Library -->
+                <!-- Library Panel -->
                 <div id="vault-panel-library" class="hidden space-y-3">
-                    <div class="relative">
-                        <i data-lucide="search" class="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                        <input id="library-search" type="text" oninput="renderVault()" placeholder="Search saved movies..."
-                            class="w-full bg-zinc-900 border border-zinc-800 rounded-xl pl-10 pr-4 py-2.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-zinc-600 transition">
+                    <input id="library-search" oninput="renderVault()" type="text" placeholder="Search your library..." class="w-full bg-zinc-900 border border-white/10 rounded-xl px-3.5 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none">
+                    <div class="grid grid-cols-2 gap-2">
+                        <select id="lib-lang-select" onchange="state.libLang=this.value; renderVault();" class="bg-zinc-900 border border-white/10 rounded-xl px-2.5 py-2 text-xs text-white"></select>
+                        <select id="lib-genre-select" onchange="state.libGenre=this.value; renderVault();" class="bg-zinc-900 border border-white/10 rounded-xl px-2.5 py-2 text-xs text-white"></select>
                     </div>
-                    <div class="grid grid-cols-2 gap-2.5">
-                        <select id="lib-lang-select" onchange="state.libLang=this.value;renderVault()" class="bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-zinc-200 focus:outline-none"></select>
-                        <select id="lib-genre-select" onchange="state.libGenre=this.value;renderVault()" class="bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-zinc-200 focus:outline-none"></select>
-                    </div>
-                    <div id="library-list" class="space-y-2.5 pt-1"></div>
+                    <div id="library-list" class="space-y-2"></div>
                 </div>
 
-                <!-- Sub-Tab 3: Watchlist -->
-                <div id="vault-panel-watchlist" class="hidden space-y-3">
-                    <p class="text-[11px] text-zinc-400">Movies you haven't seen yet. They don't affect your Taste Match %.</p>
-                    <div id="watchlist-list" class="space-y-2.5"></div>
+                <!-- Watchlist Panel -->
+                <div id="vault-panel-watchlist" class="hidden space-y-2">
+                    <div id="watchlist-list" class="space-y-2"></div>
                 </div>
             </section>
 
-            <!-- ========================================== -->
-            <!-- TAB 3: PROFILES (TASTE MATCHING)           -->
-            <!-- ========================================== -->
+            <!-- PROFILES / CURATORS TAB -->
             <section id="tab-profiles" class="hidden flex-1 flex-col px-4 py-4 space-y-4">
                 <div class="flex items-center justify-between">
                     <div>
-                        <h2 class="font-display font-bold text-lg text-white leading-tight">Curator Decks</h2>
-                        <p class="text-[11px] text-zinc-400">Swipe people whose taste overlaps with yours.</p>
+                        <h2 class="font-display font-bold text-base text-white">Curators</h2>
+                        <p class="text-[11px] text-zinc-400">Match taste & find shared watchlist picks.</p>
                     </div>
-                    <span id="profile-counter" class="text-[11px] font-bold text-zinc-400 bg-[#18181b] border border-cardBorder px-2.5 py-1 rounded-full">1 / 4</span>
+                    <span id="profile-counter" class="text-[11px] font-bold text-zinc-400 bg-white/5 border border-white/10 px-2.5 py-1 rounded-full">1 / 4</span>
                 </div>
-
-                <div id="profile-card-container" class="flex-1 flex flex-col"></div>
-
-                <!-- Profile Swipe Actions -->
-                <div class="flex items-center justify-center gap-6 pt-1 pb-2">
-                    <button onclick="handleProfileAction('skip')" class="w-14 h-14 rounded-full bg-[#18181b] border-2 border-cardBorder flex items-center justify-center shadow-lg active:scale-90 hover:border-red-500/70 transition">
-                        <i data-lucide="x" class="w-6 h-6 text-zinc-400"></i>
-                    </button>
-                    <button onclick="handleProfileAction('match')" class="w-14 h-14 rounded-full bg-emeraldMatch/15 border-2 border-emeraldMatch flex items-center justify-center shadow-lg shadow-emeraldMatch/20 active:scale-90 hover:bg-emeraldMatch transition group">
-                        <i data-lucide="heart" class="w-6 h-6 text-emeraldMatch group-hover:text-[#09090b] transition"></i>
-                    </button>
+                <div id="profile-card-container"></div>
+                <div class="flex items-center justify-center gap-3 pt-1">
+                    <button onclick="state.currentProfileIndex=(state.currentProfileIndex-1+MOCK_PROFILES.length)%MOCK_PROFILES.length; renderProfiles();" class="px-4 py-2 rounded-full bg-white/[0.06] border border-white/10 text-xs font-semibold text-white hover:bg-white/15 transition">← Prev</button>
+                    <button onclick="state.currentProfileIndex=(state.currentProfileIndex+1)%MOCK_PROFILES.length; renderProfiles();" class="px-4 py-2 rounded-full bg-white text-black text-xs font-bold hover:bg-zinc-200 transition">Next →</button>
                 </div>
             </section>
-
         </main>
 
-        <!-- Floating Translucent Bottom Pill Navigation -->
-        <div class="fixed bottom-4 left-1/2 -translate-x-1/2 z-30">
-            <nav class="apple-glass rounded-full px-5 py-2 flex items-center gap-6 shadow-2xl border border-white/15">
-                <button id="nav-feed" onclick="switchTab('feed')" class="flex items-center gap-1.5 text-white transition px-2 py-1 rounded-full">
-                    <i data-lucide="layers" class="w-4 h-4"></i>
-                    <span class="text-[11px] font-semibold">Discover</span>
-                </button>
-                <button id="nav-vault" onclick="switchTab('vault')" class="relative flex items-center gap-1.5 text-zinc-400 hover:text-zinc-200 transition px-2 py-1 rounded-full">
-                    <span id="nav-vault-dot" class="hidden absolute top-0.5 right-0.5 w-1.5 h-1.5 rounded-full bg-banger"></span>
-                    <i data-lucide="bookmark" class="w-4 h-4"></i>
-                    <span class="text-[11px] font-semibold">Vault</span>
-                </button>
-                <button id="nav-profiles" onclick="switchTab('profiles')" class="flex items-center gap-1.5 text-zinc-400 hover:text-zinc-200 transition px-2 py-1 rounded-full">
-                    <i data-lucide="users" class="w-4 h-4"></i>
-                    <span class="text-[11px] font-semibold">Curators</span>
-                </button>
-            </nav>
-        </div>
+        <!-- Floating Translucent Pill Bottom Nav -->
+        <nav class="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 apple-glass rounded-full px-2 py-1.5 flex items-center gap-1 shadow-2xl">
+            <button id="nav-feed" onclick="switchTab('feed')" class="flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold text-white transition">
+                <i data-lucide="layers" class="w-4 h-4"></i>
+                <span>Discover</span>
+            </button>
+            <button id="nav-vault" onclick="switchTab('vault')" class="relative flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold text-zinc-400 transition">
+                <i data-lucide="bookmark" class="w-4 h-4"></i>
+                <span>Vault</span>
+                <span id="nav-vault-dot" class="hidden absolute top-1.5 right-2.5 w-1.5 h-1.5 rounded-full bg-banger"></span>
+            </button>
+            <button id="nav-profiles" onclick="switchTab('profiles')" class="flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold text-zinc-400 transition">
+                <i data-lucide="users" class="w-4 h-4"></i>
+                <span>Curators</span>
+            </button>
+        </nav>
 
-        <!-- Toast Notification Container -->
-        <div id="toast-container" class="pointer-events-none fixed top-16 left-1/2 -translate-x-1/2 z-50 w-full max-w-[380px] px-4 flex flex-col items-center gap-2"></div>
-
-        <!-- ========================================== -->
-        <!-- REDDIT-STYLE TASTE ONBOARDING MODAL        -->
-        <!-- ========================================== -->
-        <div id="onboarding-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/95 backdrop-blur-xl p-4">
-            <div class="w-full max-w-[390px] bg-[#141416] border border-white/10 rounded-[28px] p-6 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto no-scrollbar">
+        <!-- TASTE ONBOARDING MODAL -->
+        <div id="onboarding-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-md p-4">
+            <div class="w-full max-w-[360px] bg-[#18181b] border border-cardBorder rounded-3xl p-5 shadow-2xl space-y-5">
                 <div class="space-y-1">
-                    <div class="text-[10px] font-bold uppercase tracking-[0.18em] text-banger">Personalize KRATE</div>
-                    <h3 class="font-display font-extrabold text-2xl text-white tracking-tight">Tune your taste</h3>
-                    <p class="text-xs text-zinc-400">Pick the languages and categories you actually watch. We'll prioritize them in your deck.</p>
+                    <h3 class="font-display font-bold text-lg text-white">Pick your taste</h3>
+                    <p class="text-xs text-zinc-400">Choose languages and genres you watch most.</p>
                 </div>
-
-                <div class="space-y-2.5">
-                    <div class="text-[11px] font-semibold text-zinc-300">Languages you watch</div>
+                <div class="space-y-2">
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Languages</div>
                     <div id="onboard-langs" class="flex flex-wrap gap-2"></div>
                 </div>
-
-                <div class="space-y-2.5">
-                    <div class="text-[11px] font-semibold text-zinc-300">Categories you love</div>
+                <div class="space-y-2">
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Genres</div>
                     <div id="onboard-genres" class="flex flex-wrap gap-2"></div>
                 </div>
-
-                <button onclick="saveOnboarding()" class="w-full py-3.5 rounded-2xl bg-white text-black font-bold text-sm hover:bg-zinc-200 active:scale-[0.98] transition shadow-lg">
-                    Continue to KRATE
+                <button onclick="saveOnboarding()" class="w-full py-2.5 rounded-full bg-white text-black font-bold text-xs hover:bg-zinc-200 active:scale-95 transition">
+                    Save & Start Discovering
                 </button>
             </div>
         </div>
 
-        <!-- ========================================== -->
-        <!-- SHARE TO INSTAGRAM STORY MODAL             -->
-        <!-- ========================================== -->
-        <div id="share-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-md p-4">
-            <div class="w-full max-w-[360px] bg-[#18181b] border border-cardBorder rounded-3xl p-4 shadow-2xl space-y-3">
-                <div class="flex items-center justify-between">
-                    <h3 class="font-display font-bold text-base text-white">Share to Instagram</h3>
-                    <button onclick="closeShareModal()" class="p-1.5 rounded-full bg-zinc-800 text-zinc-400 hover:text-white">
-                        <i data-lucide="x" class="w-4 h-4"></i>
-                    </button>
-                </div>
-                <div id="share-card-preview" class="rounded-2xl bg-gradient-to-br from-[#1f1021] via-[#121218] to-[#0b0b0f] border border-white/15 p-4 space-y-3 shadow-inner">
-                    <!-- Injected via JS -->
-                </div>
-                <p class="text-[10px] text-center text-zinc-400">No comments on platform—let people debate your list outside it.</p>
-                <div class="grid grid-cols-2 gap-2">
-                    <button onclick="copyShareLink()" class="py-2.5 rounded-xl bg-banger text-white font-bold text-xs hover:brightness-110 active:scale-95 transition flex items-center justify-center gap-1.5">
-                        <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-                        Copy Link
-                    </button>
-                    <button onclick="closeShareModal()" class="py-2.5 rounded-xl bg-zinc-800 border border-zinc-700 text-zinc-200 font-semibold text-xs hover:bg-zinc-700 transition">
-                        Done
-                    </button>
-                </div>
-            </div>
-        </div>
-
-        <!-- ========================================== -->
-        <!-- 3-WAY FACE-OFF SWAP MODAL (TOP 20 FULL)    -->
-        <!-- ========================================== -->
+        <!-- 3-WAY FACE-OFF SWAP MODAL -->
         <div id="swap-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-md p-4">
-            <div class="w-full max-w-[380px] bg-[#18181b] border border-cardBorder rounded-3xl p-4 shadow-2xl space-y-3.5">
+            <div class="w-full max-w-[380px] bg-[#18181b] border border-cardBorder rounded-3xl p-5 shadow-2xl space-y-4">
                 <div class="flex items-start justify-between gap-2">
                     <div>
                         <div class="flex items-center gap-2">
-                            <h3 class="font-display font-bold text-base text-white">Showcase Full (20/20)</h3>
-                            <span id="swap-match-reason" class="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-banger/20 text-banger">Matched</span>
+                            <h3 class="font-display font-bold text-sm text-white">Showcase Full (20/20)</h3>
+                            <span id="swap-match-reason" class="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-banger/20 text-banger"></span>
                         </div>
                         <p class="text-[11px] text-zinc-400 mt-0.5">Tap 1 movie to drop so the new one takes its spot.</p>
                     </div>
@@ -335,18 +254,30 @@
                         <i data-lucide="x" class="w-4 h-4"></i>
                     </button>
                 </div>
-                <div id="faceoff-grid" class="grid grid-cols-3 gap-2">
-                    <!-- Injected via JS -->
-                </div>
-                <div class="grid grid-cols-2 gap-2 pt-1">
-                    <button onclick="shuffleFaceoffPair()" class="py-2 rounded-xl bg-zinc-800 border border-zinc-700 text-zinc-200 font-semibold text-xs hover:bg-zinc-700 transition flex items-center justify-center gap-1.5">
+                <div id="faceoff-grid" class="grid grid-cols-3 gap-2"></div>
+                <div class="grid grid-cols-2 gap-2">
+                    <button onclick="shuffleFaceoffPair()" class="flex items-center justify-center gap-1.5 py-2 rounded-xl bg-zinc-800 border border-zinc-700 text-xs font-semibold text-white hover:bg-zinc-700 transition">
                         <i data-lucide="shuffle" class="w-3.5 h-3.5"></i>
                         Shuffle Pair
                     </button>
-                    <button onclick="closeSwapModal()" class="py-2 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-400 font-semibold text-xs hover:text-white transition">
-                        Cancel
+                    <button onclick="closeSwapModal()" class="py-2 rounded-xl bg-zinc-900 border border-zinc-800 text-xs font-semibold text-zinc-300 hover:text-white transition">Cancel</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- SHARE MODAL -->
+        <div id="share-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-md p-4">
+            <div class="w-full max-w-[340px] bg-[#18181b] border border-cardBorder rounded-3xl p-5 shadow-2xl space-y-4">
+                <div class="flex items-center justify-between">
+                    <h3 class="font-display font-bold text-sm text-white">Share Showcase</h3>
+                    <button onclick="closeShareModal()" class="p-1.5 rounded-full bg-zinc-800 text-zinc-400 hover:text-white">
+                        <i data-lucide="x" class="w-4 h-4"></i>
                     </button>
                 </div>
+                <div id="share-card-preview" class="rounded-2xl bg-gradient-to-br from-zinc-900 via-black to-zinc-900 border border-white/15 p-4 space-y-3"></div>
+                <button onclick="copyShareLink()" class="w-full py-2.5 rounded-full bg-white text-black font-bold text-xs hover:bg-zinc-200 active:scale-95 transition">
+                    Copy Profile Link
+                </button>
             </div>
         </div>
 
@@ -427,10 +358,10 @@
         const TMDB_ID_TO_GENRE = Object.fromEntries(Object.entries(TMDB_GENRE_IDS).map(([k, v]) => [v, k]));
 
         const MOCK_PROFILES = [
-            { id: 'p1', handle: '@arjun_k', vibe: 'Tamil & Korean Thrillers', bio: 'If it doesn’t hook you in 10 minutes, it’s a pass.', avatarColor: 'from-rose-500 to-amber-500', topMovies: ['m1', 'm2', 'm5', 'm6'] },
-            { id: 'p2', handle: '@meera_v', vibe: 'Mind-Bending Sci-Fi', bio: 'Zero filler. Strictly re-watchable bangers.', avatarColor: 'from-sky-500 to-indigo-500', topMovies: ['m3', 'm4', 'm9', 'm12'] },
-            { id: 'p3', handle: '@rohan_d', vibe: 'Malayalam & Hindi Gems', bio: 'Story first, hype second. No comment wars.', avatarColor: 'from-emerald-500 to-teal-500', topMovies: ['m7', 'm8', 'm10', 'm20'] },
-            { id: 'p4', handle: '@sara_m', vibe: 'Dark Comedy & Crime', bio: 'Here for chaos and killer endings.', avatarColor: 'from-fuchsia-500 to-pink-500', topMovies: ['m11', 'm14', 'm18', 'm24'] }
+            { id: 'p1', handle: '@arjun_k', vibe: 'Tamil & Korean Thrillers', bio: 'If it doesn’t hook you in 10 minutes, it’s a pass.', avatarColor: 'from-rose-500 to-amber-500', topMovies: ['m1', 'm2', 'm5', 'm6'], watchlist: ['m11', 'm13', 'm19'] },
+            { id: 'p2', handle: '@meera_v', vibe: 'Mind-Bending Sci-Fi', bio: 'Zero filler. Strictly re-watchable bangers.', avatarColor: 'from-sky-500 to-indigo-500', topMovies: ['m3', 'm4', 'm9', 'm12'], watchlist: ['m12', 'm16', 'm17'] },
+            { id: 'p3', handle: '@rohan_d', vibe: 'Malayalam & Hindi Gems', bio: 'Story first, hype second. No comment wars.', avatarColor: 'from-emerald-500 to-teal-500', topMovies: ['m7', 'm8', 'm10', 'm20'], watchlist: ['m11', 'm12', 'm21'] },
+            { id: 'p4', handle: '@sara_m', vibe: 'Dark Comedy & Crime', bio: 'Here for chaos and killer endings.', avatarColor: 'from-fuchsia-500 to-pink-500', topMovies: ['m11', 'm14', 'm18', 'm24'], watchlist: ['m12', 'm15', 'm23'] }
         ];
 
         const state = {
@@ -456,6 +387,47 @@
             faceoffPairIds: [],
             faceoffOffset: 0
         };
+
+        function getMovie(id) {
+            return MOVIES.find(m => m.id === id) || {
+                id,
+                title: 'Unknown Movie',
+                year: '—',
+                runtime: '—',
+                lang: 'Other',
+                genre: 'Drama',
+                hook: '',
+                gradient: 'from-zinc-800 via-zinc-900 to-black',
+                accent: '#FF3B5C',
+                icon: 'film'
+            };
+        }
+
+        function sendMoviePick(handle, movieId) {
+            const m = getMovie(movieId);
+            const temp = document.createElement('textarea');
+            temp.value = `Hey ${handle}, we both have "${m.title}" on our KRATE Watchlist — want to watch it tonight?`;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            showToast(`Copied invite to send to ${handle}!`, 'emerald');
+        }
+
+        function showToast(message, tone = 'info') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const styles = {
+                info: 'bg-zinc-900/95 border border-white/15 text-white',
+                emerald: 'bg-emeraldMatch text-[#09090b]',
+                banger: 'bg-banger text-white'
+            };
+            const el = document.createElement('div');
+            el.className = `animate-toast px-4 py-2 rounded-full text-xs font-bold shadow-2xl ${styles[tone] || styles.info}`;
+            el.textContent = message;
+            container.appendChild(el);
+            setTimeout(() => el.remove(), 2200);
+        }
 
         function toggleFilterPopover() {
             const pop = document.getElementById('filter-popover');
@@ -555,14 +527,10 @@
             showToast('Taste profile updated!', 'emerald');
         }
 
-        function buildFeedQueue() {
-            const seen = new Set([...state.libraryIds, ...state.passedIds, ...state.watchlistIds]);
-            state.feedQueue = MOVIES.filter(m => {
-                if (seen.has(m.id)) return false;
-                if (state.selectedLang !== 'All' && m.lang !== state.selectedLang) return false;
-                if (state.selectedGenre !== 'All' && m.genre !== state.selectedGenre) return false;
-                return true;
-            }).map(m => m.id);
+        function setShowcaseFilter(lang, genre) {
+            state.showcaseLang = lang;
+            state.showcaseGenre = genre;
+            renderVault();
         }
 
         function refreshRandomDrop() {
@@ -574,17 +542,6 @@
             buildFeedQueue();
             renderFeed();
             showToast('Pulled a fresh movie drop!', 'info');
-        }
-
-        function renderFilters() {
-            const langSel = document.getElementById('feed-lang-select');
-            const genreSel = document.getElementById('feed-genre-select');
-            if (langSel) {
-                langSel.innerHTML = LANGUAGES.map(l => `<option value="${l}" ${state.selectedLang === l ? 'selected' : ''}>${l === 'All' ? 'All Languages' : l}</option>`).join('');
-            }
-            if (genreSel) {
-                genreSel.innerHTML = GENRES.map(g => `<option value="${g}" ${state.selectedGenre === g ? 'selected' : ''}>${g === 'All' ? 'All Genres' : g}</option>`).join('');
-            }
         }
 
         function updateHeaderCounts() {
@@ -628,6 +585,24 @@
             populateSelect('lib-lang-select', LANGUAGES, state.libLang, 'All Languages');
             populateSelect('lib-genre-select', GENRES, state.libGenre, 'All Genres');
 
+            // Render dedicated quick-tap Top 10 pills for Languages & Genres
+            const langPills = document.getElementById('showcase-lang-pills');
+            if (langPills) {
+                langPills.innerHTML = LANGUAGES.map(l => {
+                    const active = state.showcaseLang === l;
+                    const label = l === 'All' ? 'All Top 20' : `${l}`;
+                    return `<button onclick="setShowcaseFilter('${l}', state.showcaseGenre)" class="shrink-0 px-3 py-1.5 rounded-full text-[11px] font-semibold border transition ${active ? 'bg-white text-black border-white' : 'bg-white/[0.04] text-zinc-400 border-white/10 hover:text-white'}">${label}</button>`;
+                }).join('');
+            }
+            const genrePills = document.getElementById('showcase-genre-pills');
+            if (genrePills) {
+                genrePills.innerHTML = GENRES.map(g => {
+                    const active = state.showcaseGenre === g;
+                    const label = g === 'All' ? 'All Genres' : `${g} Top 10`;
+                    return `<button onclick="setShowcaseFilter(state.showcaseLang, '${g}')" class="shrink-0 px-3 py-1 rounded-full text-[10px] font-semibold border transition ${active ? 'bg-banger text-white border-banger' : 'bg-white/[0.03] text-zinc-400 border-white/10 hover:text-white'}">${label}</button>`;
+                }).join('');
+            }
+
             // Scope label
             const scopeLabel = document.getElementById('showcase-scope-label');
             if (scopeLabel) {
@@ -638,14 +613,17 @@
             // 1. Showcase Grid
             const showcaseGrid = document.getElementById('showcase-grid');
             if (showcaseGrid) {
-                const filteredShowcase = state.showcaseIds.filter(id => {
+                const isOverall = state.showcaseLang === 'All' && state.showcaseGenre === 'All';
+                const sourceList = isOverall ? state.showcaseIds : state.libraryIds;
+                const filteredShowcase = sourceList.filter(id => {
                     const m = getMovie(id);
                     if (state.showcaseLang !== 'All' && m.lang !== state.showcaseLang) return false;
                     if (state.showcaseGenre !== 'All' && m.genre !== state.showcaseGenre) return false;
                     return true;
-                });
+                }).slice(0, isOverall ? SHOWCASE_CAP : 10);
                 showcaseGrid.innerHTML = filteredShowcase.length ? filteredShowcase.map((id, i) => {
                     const m = getMovie(id);
+                    const inShowcase = state.showcaseIds.includes(id);
                     const poster = m.posterUrl
                         ? `<img src="${m.posterUrl}" alt="${m.title}" class="absolute inset-0 w-full h-full object-cover" onerror="this.style.display='none'">`
                         : `<div class="absolute inset-0 flex items-center justify-center opacity-25"><i data-lucide="${m.icon || 'film'}" class="w-10 h-10 text-white"></i></div>`;
@@ -655,7 +633,7 @@
                             <div class="absolute inset-0 bg-gradient-to-t from-black via-black/30 to-black/20 pointer-events-none"></div>
                             <div class="relative z-10 flex items-center justify-between">
                                 <span class="text-[10px] font-bold bg-black/60 text-white px-2 py-0.5 rounded-full">#${i + 1}</span>
-                                <span class="text-[9px] font-semibold bg-black/60 text-zinc-300 px-2 py-0.5 rounded-full">Pinned ${state.pinnedDaysAgo[id] || 0}d ago</span>
+                                <span class="text-[9px] font-semibold bg-black/60 text-zinc-300 px-2 py-0.5 rounded-full">${inShowcase ? `Pinned ${state.pinnedDaysAgo[id] || 0}d ago` : 'Top 10'}</span>
                             </div>
                             <div class="relative z-10 space-y-1.5">
                                 <div>
@@ -663,12 +641,12 @@
                                     <div class="font-display font-bold text-xs text-white truncate">${m.title}</div>
                                 </div>
                                 <button onclick="toggleShowcase('${m.id}')" class="w-full py-1 rounded-lg bg-black/70 border border-white/15 text-[10px] font-semibold text-zinc-200 hover:bg-red-500/80 hover:text-white transition">
-                                    Bench
+                                    ${inShowcase ? 'Bench' : 'Pin Top 20'}
                                 </button>
                             </div>
                         </div>
                     `;
-                }).join('') : `<div class="col-span-2 text-center py-8 text-xs text-zinc-500">No showcase movies match this filter.</div>`;
+                }).join('') : `<div class="col-span-2 text-center py-8 text-xs text-zinc-500">No saved movies match this language/genre yet.</div>`;
             }
 
             // 2. Library List
@@ -749,33 +727,6 @@
             state.pinnedDaysAgo[movieId] = 0;
             showToast(`Pinned "${m.title}" to Showcase`, 'emerald');
             renderVault();
-        }
-
-        function moveWatchlistToLibrary(movieId) {
-            const m = getMovie(movieId);
-            state.watchlistIds = state.watchlistIds.filter(id => id !== movieId);
-            if (!state.libraryIds.includes(movieId)) state.libraryIds.unshift(movieId);
-            showToast(`Moved "${m.title}" to Library`, 'emerald');
-            renderVault();
-        }
-
-        function getMovie(id) {
-            return MOVIES.find(m => m.id === id) || MOVIES[0];
-        }
-
-        function showToast(message, tone = 'info') {
-            const container = document.getElementById('toast-container');
-            if (!container) return;
-            const el = document.createElement('div');
-            const styles = {
-                emerald: 'bg-emeraldMatch text-[#09090b]',
-                banger: 'bg-banger text-white',
-                info: 'bg-zinc-900/95 text-white border border-white/15'
-            };
-            el.className = `animate-toast px-4 py-2 rounded-full text-xs font-bold shadow-2xl ${styles[tone] || styles.info}`;
-            el.textContent = message;
-            container.appendChild(el);
-            setTimeout(() => el.remove(), 2200);
         }
 
         function switchTab(tab) {
@@ -1076,19 +1027,21 @@
             const renderFaceoffCard = (m, isContender) => `
                 <button onclick="resolveFaceoff('${m.id}', ${isContender})"
                     class="group relative aspect-[2/3] rounded-2xl bg-gradient-to-b ${m.gradient} border-2 ${isContender ? 'border-emeraldMatch/70' : 'border-white/15'} hover:border-red-500 p-2 flex flex-col justify-between text-left overflow-hidden active:scale-95 transition">
-                    <!-- Top Full-Width Glass Pill: LANG • GENRE  |  YEAR -->
-                    <div class="relative z-10 flex items-center justify-between px-4 py-2 rounded-full bg-black/40 backdrop-blur-md border border-white/15 mt-9">
-                        <span class="text-[11px] font-bold uppercase tracking-wider text-white">${movie.lang} • ${movie.genre}</span>
-                        <span class="text-[11px] font-bold text-zinc-100">${movie.year}</span>
+                    ${m.posterUrl ? `<img src="${m.posterUrl}" alt="${m.title}" class="absolute inset-0 w-full h-full object-cover opacity-80" onerror="this.style.display='none'">` : ''}
+                    <div class="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-black/20 pointer-events-none"></div>
+                    <!-- Top Compact Glass Pill -->
+                    <div class="relative z-10 flex items-center justify-between gap-1">
+                        <span class="text-[8px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-black/60 text-white">${isContender ? 'New' : 'Pinned'}</span>
+                        <span class="text-[8px] font-bold text-zinc-200 bg-black/60 px-1.5 py-0.5 rounded">${m.year}</span>
                     </div>
                     <div class="relative z-10 flex items-center justify-center my-1">
-                        <i data-lucide="${m.icon}" class="w-7 h-7 text-white/90 group-hover:scale-110 transition"></i>
+                        ${m.posterUrl ? '' : `<i data-lucide="${m.icon || 'film'}" class="w-7 h-7 text-white/90 group-hover:scale-110 transition"></i>`}
                     </div>
                     <div class="relative z-10 w-full">
                         <div class="font-display font-bold text-[11px] text-white leading-tight line-clamp-2">${m.title}</div>
                         <div class="text-[9px] text-zinc-300 mt-0.5 truncate">${m.lang} • ${m.genre}</div>
                         <div class="mt-1.5 text-[9px] font-bold text-center py-0.5 rounded bg-black/60 text-zinc-300 group-hover:bg-red-600 group-hover:text-white transition">
-                            Tap to Drop
+                            ${isContender ? 'Keep Current' : 'Tap to Drop'}
                         </div>
                     </div>
                 </button>
@@ -1217,6 +1170,8 @@
             counter.textContent = `${state.currentProfileIndex + 1} / ${MOCK_PROFILES.length}`;
             const matchPct = calculateMatchPct(profile);
             const isFollowed = state.followedProfiles.includes(profile.id);
+            const friendWatch = profile.watchlist || [];
+            const sharedWatchlist = friendWatch.filter(id => state.watchlistIds.includes(id));
 
             container.innerHTML = `
                 <div class="bg-cardDark border border-cardBorder rounded-3xl p-4 flex flex-col gap-4 shadow-xl">
@@ -1241,6 +1196,34 @@
                     </div>
 
                     <p class="text-xs text-zinc-300 leading-relaxed">"${profile.bio}"</p>
+
+                    <!-- Shared Watchlist Overlap (Social Friday Night Sync) -->
+                    <div class="rounded-2xl bg-white/[0.03] border border-white/10 p-3 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <div class="text-[10px] font-bold uppercase tracking-wider text-emeraldMatch">Shared Watchlist (${sharedWatchlist.length})</div>
+                            <span class="text-[10px] text-zinc-400">Both saved to watch</span>
+                        </div>
+                        ${sharedWatchlist.length ? `
+                            <div class="space-y-2">
+                                ${sharedWatchlist.map(id => {
+                                    const m = getMovie(id);
+                                    return `
+                                        <div class="flex items-center justify-between gap-2 bg-black/40 border border-white/10 rounded-xl px-2.5 py-2">
+                                            <div class="min-w-0">
+                                                <div class="font-display font-bold text-xs text-white truncate">${m.title}</div>
+                                                <div class="text-[10px] text-zinc-400">${m.lang} • ${m.genre} • ${m.year}</div>
+                                            </div>
+                                            <button onclick="sendMoviePick('${profile.handle}', '${m.id}')" class="shrink-0 px-2.5 py-1 rounded-lg bg-emeraldMatch text-[#09090b] text-[10px] font-bold hover:brightness-110 active:scale-95 transition">
+                                                Send Pick
+                                            </button>
+                                        </div>
+                                    `;
+                                }).join('')}
+                            </div>
+                        ` : `
+                            <div class="text-[11px] text-zinc-500">No watchlist overlap yet — save a movie from their showcase to plan a watch.</div>
+                        `}
+                    </div>
 
                     <!-- Their Public Top List Grid -->
                     <div>
