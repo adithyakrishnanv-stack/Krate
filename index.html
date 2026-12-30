@@ -12,6 +12,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet">
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Supabase JS v2 -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
     <script>
         tailwind.config = {
@@ -168,15 +170,27 @@
                 <div class="flex items-center justify-between">
                     <div>
                         <h2 class="font-display font-bold text-base text-white">Curators</h2>
-                        <p class="text-[11px] text-zinc-400">Connect accounts via Supabase for live friend sync.</p>
+                        <p id="auth-status-text" class="text-[11px] text-zinc-400">Sign in to sync your Vault across devices.</p>
+                    </div>
+                    <button id="auth-signout-btn" onclick="signOutUser()" class="hidden px-3 py-1.5 rounded-full bg-white/10 border border-white/15 text-[11px] font-semibold text-white hover:bg-white/20 transition">
+                        Sign Out
+                    </button>
+                </div>
+
+                <div id="auth-card" class="rounded-2xl bg-white/[0.04] border border-white/10 p-4 space-y-3">
+                    <div class="font-display font-bold text-sm text-white">Account Sign In / Sign Up</div>
+                    <input id="auth-email" type="email" placeholder="Email address" class="w-full bg-black/60 border border-white/15 rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none">
+                    <input id="auth-password" type="password" placeholder="Password (min 6 chars)" class="w-full bg-black/60 border border-white/15 rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none">
+                    <div class="grid grid-cols-2 gap-2">
+                        <button onclick="signInUser()" class="py-2 rounded-full bg-white text-black text-xs font-bold hover:bg-zinc-200 transition">Sign In</button>
+                        <button onclick="signUpUser()" class="py-2 rounded-full bg-banger text-white text-xs font-bold hover:bg-bangerHover transition">Create Account</button>
                     </div>
                 </div>
-                <div class="rounded-2xl bg-white/[0.04] border border-white/10 p-5 text-center space-y-2">
-                    <div class="w-10 h-10 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center mx-auto">
-                        <i data-lucide="users" class="w-5 h-5 text-zinc-400"></i>
-                    </div>
-                    <div class="font-display font-bold text-sm text-white">Live Accounts Ready</div>
-                    <p class="text-xs text-zinc-400 leading-relaxed">Mock movies and fake profiles are removed. Connect a free <strong>Supabase</strong> project to enable real friend sign-ups, shared watchlists, and Taste Match %.</p>
+
+                <div id="account-profile-card" class="hidden rounded-2xl bg-white/[0.04] border border-white/10 p-4 space-y-2">
+                    <div class="text-[10px] font-bold uppercase tracking-wider text-emeraldMatch">Synced to Supabase</div>
+                    <div id="account-email-label" class="font-display font-bold text-sm text-white truncate"></div>
+                    <p class="text-xs text-zinc-400">Your Showcase, Library, Watchlist, and Top 10 lists save automatically to your account.</p>
                 </div>
             </section>
         </main>
@@ -297,6 +311,14 @@
     </div>
 
     <script>
+        // Supabase Client (Project URL + Publishable Key)
+        const SUPABASE_URL = 'https://nxmaszlbiamhoymtaeuz.supabase.co';
+        const SUPABASE_KEY = 'sb_publishable_KJKSOIoyCHs0xA2yp03mdA_q7-IoW0-';
+        const sbClient = (window.supabase && SUPABASE_URL && SUPABASE_KEY)
+            ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+            : null;
+        let currentUser = null;
+
         // NO PRELOADED MOCK MOVIES — 100% live fetched from TMDB
         let MOVIES = JSON.parse(localStorage.getItem('krate_movie_cache') || '[]');
         const LANGUAGES = ['All', 'English', 'Tamil', 'Malayalam', 'Hindi', 'Telugu', 'Kannada', 'Korean', 'Japanese', 'Spanish', 'French', 'German', 'Italian'];
@@ -337,7 +359,97 @@
             faceoffOffset: 0
         };
 
-        function persistState() {
+        async function syncVaultToCloud() {
+            if (!sbClient || !currentUser) return;
+            const payload = {
+                user_id: currentUser.id,
+                data: {
+                    showcaseIds: state.showcaseIds,
+                    libraryIds: state.libraryIds,
+                    watchlistIds: state.watchlistIds,
+                    passedIds: state.passedIds,
+                    pinnedDaysAgo: state.pinnedDaysAgo,
+                    customTopLists: state.customTopLists
+                },
+                updated_at: new Date().toISOString()
+            };
+            await sbClient.from('user_vault').upsert(payload, { onConflict: 'user_id' });
+        }
+
+        async function loadVaultFromCloud() {
+            if (!sbClient || !currentUser) return;
+            const { data, error } = await sbClient
+                .from('user_vault')
+                .select('data')
+                .eq('user_id', currentUser.id)
+                .single();
+            if (!error && data && data.data) {
+                const d = data.data;
+                state.showcaseIds = d.showcaseIds || [];
+                state.libraryIds = d.libraryIds || [];
+                state.watchlistIds = d.watchlistIds || [];
+                state.passedIds = d.passedIds || [];
+                state.pinnedDaysAgo = d.pinnedDaysAgo || {};
+                state.customTopLists = d.customTopLists || {};
+                saveCustomTopLists();
+                persistState(false);
+                updateHeaderCounts();
+                renderVault();
+                buildFeedQueue();
+                renderFeed();
+            }
+        }
+
+        function updateAuthUI() {
+            const signedIn = Boolean(currentUser);
+            document.getElementById('auth-card')?.classList.toggle('hidden', signedIn);
+            document.getElementById('account-profile-card')?.classList.toggle('hidden', !signedIn);
+            document.getElementById('auth-signout-btn')?.classList.toggle('hidden', !signedIn);
+            const statusEl = document.getElementById('auth-status-text');
+            if (statusEl) statusEl.textContent = signedIn ? 'Signed in & syncing to Supabase.' : 'Sign in to sync your Vault across devices.';
+            const emailEl = document.getElementById('account-email-label');
+            if (emailEl && currentUser) emailEl.textContent = currentUser.email || 'Account';
+        }
+
+        async function signInUser() {
+            if (!sbClient) return;
+            const email = (document.getElementById('auth-email')?.value || '').trim();
+            const password = (document.getElementById('auth-password')?.value || '').trim();
+            if (!email || !password) { showToast('Enter email and password', 'info'); return; }
+            const { data, error } = await sbClient.auth.signInWithPassword({ email, password });
+            if (error) { showToast(error.message, 'banger'); return; }
+            currentUser = data.user;
+            updateAuthUI();
+            await loadVaultFromCloud();
+            showToast('Signed in!', 'emerald');
+        }
+
+        async function signUpUser() {
+            if (!sbClient) return;
+            const email = (document.getElementById('auth-email')?.value || '').trim();
+            const password = (document.getElementById('auth-password')?.value || '').trim();
+            if (!email || !password) { showToast('Enter email and password', 'info'); return; }
+            const { data, error } = await sbClient.auth.signUp({ email, password });
+            if (error) { showToast(error.message, 'banger'); return; }
+            currentUser = data.user || null;
+            updateAuthUI();
+            if (currentUser) {
+                await syncVaultToCloud();
+                showToast('Account created & synced!', 'emerald');
+            } else {
+                showToast('Check your email to confirm account', 'info');
+            }
+        }
+
+        async function signOutUser() {
+            if (!sbClient) return;
+            await sbClient.auth.signOut();
+            currentUser = null;
+            updateAuthUI();
+            showToast('Signed out', 'info');
+        }
+
+        function persistState(syncCloud = true) {
             localStorage.setItem('krate_user_data', JSON.stringify({
                 showcaseIds: state.showcaseIds,
                 libraryIds: state.libraryIds,
@@ -346,6 +458,7 @@
                 pinnedDaysAgo: state.pinnedDaysAgo
             }));
             localStorage.setItem('krate_movie_cache', JSON.stringify(MOVIES.slice(-250)));
+            if (syncCloud) syncVaultToCloud();
         }
 
         function getMovie(id) {
@@ -442,7 +555,10 @@
         }
 
         function getListKey(lang, genre) { return `${lang || 'All'}__${genre || 'All'}`; }
-        function saveCustomTopLists() { localStorage.setItem('krate_custom_top_lists', JSON.stringify(state.customTopLists)); }
+        function saveCustomTopLists() {
+            localStorage.setItem('krate_custom_top_lists', JSON.stringify(state.customTopLists));
+            syncVaultToCloud();
+        }
         function getDedicatedList(lang, genre) {
             const key = getListKey(lang, genre);
             if (!Array.isArray(state.customTopLists[key])) {
@@ -682,6 +798,7 @@
             });
             if (tab === 'vault') { document.getElementById('nav-vault-dot')?.classList.add('hidden'); renderVault(); }
             if (tab === 'feed') renderFeed();
+            if (tab === 'profiles') updateAuthUI();
             lucide.createIcons();
         }
 
@@ -806,12 +923,10 @@
             if (state.selectedGenre !== 'All' && TMDB_GENRE_IDS[state.selectedGenre]) params.set('with_genres', String(TMDB_GENRE_IDS[state.selectedGenre]));
 
             try {
-                // 1) Try Vercel serverless proxy first (keeps your key hidden from friends!)
                 let res;
                 if (location.protocol.startsWith('http')) {
                     try { res = await fetch(`/api/tmdb?${params.toString()}`); } catch (_) {}
                 }
-                // 2) Fallback to browser's own TMDB key
                 if (!res || !res.ok) {
                     if (!key) return;
                     params.set('api_key', key);
@@ -837,7 +952,7 @@
                         });
                     }
                 });
-                persistState();
+                persistState(false);
                 buildFeedQueue();
                 renderFeed();
             } catch (err) {
@@ -902,7 +1017,7 @@
         function closeShareModal() { document.getElementById('share-modal').classList.add('hidden'); }
         function copyShareLink() { navigator.clipboard?.writeText(location.href); showToast('Link copied!', 'emerald'); }
 
-        window.onload = function () {
+        window.onload = async function () {
             renderFilters();
             buildFeedQueue();
             updateHeaderCounts();
@@ -910,6 +1025,13 @@
             lucide.createIcons();
             fetchLiveTmdbMovies();
             if (!localStorage.getItem('krate_onboarded')) setTimeout(openOnboarding, 250);
+
+            if (sbClient) {
+                const { data } = await sbClient.auth.getSession();
+                currentUser = data?.session?.user || null;
+                updateAuthUI();
+                if (currentUser) await loadVaultFromCloud();
+            }
         };
     </script>
 </body>
